@@ -29,6 +29,8 @@
     7. Lineups, schedule, standings ..... search "FULL-SCREEN GRAPHICS" (styles) and "BROADCAST GRAPHICS PACKAGE" (script)
     8. Stats tab + half-time report ...... search "half-time report" (styles) and "STATS AND HALF-TIME REPORT" (script)
     9. Countdown screen (off air) ........ search "COUNTDOWN SCREEN" (styles and script)
+   10. Full-width banner, "+2" pop ....... search "FULL-WIDTH BANNER" (script) and "SCORE POP" (styles)
+   11. Camera reader (reads the gym board) search "CAMERA READER" (styles and script)
     5. JS : sounds ...................... search "SOUND"
 -->
 <style>
@@ -456,6 +458,94 @@ body{background:transparent;overflow:hidden;font-family:system-ui,-apple-system,
 .ht-keys b{flex:none;font:700 22px/1 var(--font),'Arial Narrow',Impact,sans-serif;letter-spacing:.14em;color:var(--tcl)}
 
 /* ============================================================
+   SCORE POP, RECONNECTING BADGE, FULL-WIDTH BANNER
+   ============================================================ */
+/* "+2" / "+3" that pops out beside the score that changed */
+.ptpop{position:absolute;left:calc(100% + 16px);z-index:6;font-family:var(--font),'Arial Narrow',Impact,sans-serif;font-weight:800;
+  font-size:64px;line-height:1;color:var(--accent);text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.35);pointer-events:none;
+  animation:ptpop calc(1.5s*var(--d)) cubic-bezier(.2,.9,.3,1) forwards}
+.ptpop.left{left:auto;right:calc(100% + 16px)}
+@keyframes ptpop{0%{transform:scale(.3) translateY(10px);opacity:0}18%{transform:scale(1.18);opacity:1}32%{transform:scale(1)}75%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-34px)}}
+/* small badge above the scorebug while the internet connection is down (the numbers stay as they were) */
+#recon{position:absolute;right:0;bottom:calc(100% + 10px);z-index:5;display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;
+  background:rgba(16,18,22,.82);color:#fff;font:600 17px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;
+  opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none}
+#recon i{width:9px;height:9px;border-radius:50%;background:#ffb020;animation:reconBlink 1.2s ease-in-out infinite}
+#recon.on{opacity:1;transform:none}
+@keyframes reconBlink{50%{opacity:.25}}
+/* full-width HALFTIME / FINAL banner across the bottom of the screen */
+#banner{position:absolute;left:0;right:0;bottom:70px;height:150px;display:flex;align-items:stretch;z-index:4;
+  font-family:var(--font),'Arial Narrow','Roboto Condensed',Impact,sans-serif;font-weight:800;color:#fff;
+  clip-path:inset(0 100% 0 0);transition:clip-path calc(.6s*var(--d)) cubic-bezier(.7,0,.2,1)}
+#banner.on{clip-path:inset(0 0 0 0)}
+#banner .bn-tag{flex:none;min-width:330px;padding:0 44px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#111;
+  font-size:76px;letter-spacing:.05em;white-space:nowrap}
+#banner .bn-team{flex:1;min-width:0;display:flex;align-items:center;gap:26px;padding:0 0 0 40px;background:linear-gradient(90deg,var(--c1),var(--c1d));color:var(--tx)}
+#banner .bn-team.r{flex-direction:row-reverse;padding:0 40px 0 0;background:linear-gradient(270deg,var(--c1),var(--c1d))}
+#banner .bn-team .logo{width:96px;height:96px}
+#banner .bn-team .mono{font-size:52px}
+#banner .bn-name{flex:1;min-width:0;font-size:72px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+#banner .bn-team.r .bn-name{text-align:right}
+#banner .bn-score{flex:none;width:170px;align-self:stretch;display:flex;align-items:center;justify-content:center;background:var(--c2);color:var(--tx2);font-size:104px}
+#banner .bn-usn{flex:none;width:250px;display:flex;align-items:center;justify-content:center;background:#4f9fe6}
+#banner .bn-usn img{width:170px;height:auto}
+#banner .bn-team,#banner .bn-score{position:relative}
+.gloss#banner .bn-team::before,.gloss#banner .bn-score::before{content:'';position:absolute;left:0;right:0;top:0;height:55%;
+  background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,0));pointer-events:none}
+
+/* ============================================================
+   CAMERA READER (phone console that reads the gym scoreboard)
+   ============================================================ */
+#camUI{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:#0b0d10;color:#e8eaee;
+  font:14px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#camUI.on{display:flex}
+#camUI *{box-sizing:border-box}
+.cam-top{flex:none;display:flex;align-items:center;gap:8px;padding:6px 8px;background:#14171c;border-bottom:1px solid #2a2f39}
+.cam-top .grow{flex:1;min-width:0;font-size:12.5px;color:#aab1bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cam-main{flex:1;min-height:0;display:flex}
+.cam-stage{position:relative;flex:1;min-width:0;background:#000;overflow:hidden;touch-action:none}
+.cam-stage video,.cam-stage canvas.src,.cam-stage img.src{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cam-ctl{flex:none;width:360px;max-width:48%;overflow-y:auto;padding:8px;background:#14171c;border-left:1px solid #2a2f39}
+@media (orientation:portrait){.cam-main{flex-direction:column}.cam-stage{flex:none;height:42vh}.cam-ctl{width:auto;max-width:none;border-left:0;border-top:1px solid #2a2f39;flex:1}}
+.cam-hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.7);font-size:13px;color:#fff;pointer-events:none;white-space:nowrap}
+/* region boxes over the picture */
+.creg{position:absolute;border:2px solid #4f9fe6;border-radius:4px;background:rgba(79,159,230,.08);touch-action:none}
+.creg .cl{position:absolute;left:-2px;bottom:100%;display:flex;align-items:center;gap:5px;padding:2px 6px;border-radius:4px 4px 0 0;background:#4f9fe6;
+  color:#08111d;font:700 11px/1.2 system-ui,sans-serif;white-space:nowrap}
+.creg .cv{font:700 12px/1 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:rgba(0,0,0,.55);padding:1px 4px;border-radius:3px}
+.creg .dot{width:9px;height:9px;border-radius:50%;background:#666;flex:none}
+.dot.g{background:#2ecc71}.dot.a{background:#f5b301}.dot.r{background:#ff4d4d}
+.creg .hd{position:absolute;right:-9px;bottom:-9px;width:22px;height:22px;border-radius:50%;background:#4f9fe6;border:2px solid #fff;display:none}
+.cam-cal .creg{cursor:move;background:rgba(79,159,230,.18)}
+.cam-cal .creg .hd{display:block}
+.creg.off{display:none}
+/* control column */
+.cam-ctl .ccard{background:#1c2028;border:1px solid #2a2f39;border-radius:10px;padding:8px;margin-bottom:8px}
+.cam-team{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+.cam-team .chip{width:12px;align-self:stretch;border-radius:4px}
+.cam-team .nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cam-team .sc{font:800 40px/1 ui-monospace,Menlo,Consolas,monospace;min-width:70px;text-align:right}
+.cam-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.cam-btns .btn,.cam-row .btn{min-height:44px;padding:0 4px;font-size:15px}
+.cam-row{display:flex;gap:6px;margin-top:6px;align-items:center}
+.cam-row > *{flex:1}
+.cam-clock{font:800 28px/1 ui-monospace,Menlo,Consolas,monospace;text-align:center}
+.cam-pend{background:#3a2a07;border:1px solid #f5b301;border-radius:10px;padding:8px;margin-bottom:8px;font-size:14px}
+.cam-pend b{color:#ffd166}
+.cam-edit{display:flex;gap:6px;margin-top:6px}
+#camUI .btn{min-height:40px;padding:0 10px;border:1px solid #39404d;border-radius:8px;background:#262b35;color:#fff;font:600 14px/1.1 inherit;font-family:inherit;cursor:pointer;touch-action:manipulation}
+#camUI .btn.primary{background:#2f6fed;border-color:#2f6fed}
+#camUI .btn.on{background:#1f9d55;border-color:#1f9d55}
+#camUI .btn.warn{background:#5a2a27;border-color:#7d3a35}
+#camUI .btn.amber{background:#8a6400;border-color:#b98a00}
+#camUI input{height:44px;min-width:0;padding:0 8px;border:1px solid #39404d;border-radius:6px;background:#0f1216;color:#fff;font:600 18px/1 inherit}
+.cam-list label{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}
+.cam-list input[type=checkbox]{width:20px;height:20px;flex:none}
+.cam-small{font-size:12px;color:#aab1bd;margin:6px 0 0}
+.cam-ai{font-size:12px;color:#aab1bd}
+
+/* ============================================================
    CONTROL PANEL STYLES
    ============================================================ */
 #panel{background:#14171c;color:#e8eaee;font-size:14px;line-height:1.35}
@@ -547,6 +637,7 @@ pre.url{white-space:pre-wrap;user-select:all;margin:6px 0}
   <div id="stage">
     <div id="bugwrap">
       <div id="strip" class="above"><div id="stripInner"></div></div>
+      <div id="recon"><i></i>RECONNECTING</div>
       <div id="bug">
         <div class="timecol">
           <div class="clock" id="clockCell"><span id="clock"></span></div>
@@ -566,6 +657,8 @@ pre.url{white-space:pre-wrap;user-select:all;margin:6px 0}
         <div class="cd-bar" id="cdBar"><div class="cd-in" id="cdIn"><span class="cd-lab" id="cdLab"></span><span class="cd-time" id="cdTime"></span></div></div>
       </div>
     </div>
+    <!-- Full-width HALFTIME / FINAL banner (section 14) -->
+    <div id="banner"><div class="bn-tag" id="bnTag">FINAL</div><div class="bn-team" data-bn="away"></div><div class="bn-team r" data-bn="home"></div><div class="bn-usn"><img id="bnUsn" alt="USN"></div></div>
     <!-- Full-screen graphics: lineups, schedule, standings (filled in by the script) -->
     <div id="gfx"><div id="gfxPanel"></div></div>
     <!-- Lower third: commentator / player names -->
@@ -581,6 +674,8 @@ pre.url{white-space:pre-wrap;user-select:all;margin:6px 0}
 <aside id="panel"></aside>
 <button id="panelToggle" class="btn sm" title="Show or hide the control panel (F2)">Controls</button>
 <div id="toast"></div>
+<!-- Camera reader console (section 15, filled in by the script) -->
+<div id="camUI"></div>
 
 <script>
 (function(){
@@ -618,7 +713,7 @@ function defaults(){ return {
         homeTop:false,badge:true,gloss:true,radius:10,
         clockBg:'#101216',clockTx:'#ffffff',metaBg:'#e9eaec',metaTx:'#15171b',accent:'#ffc629',low:'#ff3b30',
         bg:'transparent',bgColor:'#1b6e3c'},
-  anim:{speed:1,intro:true,score:true,three:true,logo:true,shot:true,clockRed:true,buzzer:true,period:true,timeout:true,lower:true},
+  anim:{speed:1,intro:true,score:true,three:true,logo:true,shot:true,clockRed:true,buzzer:true,period:true,timeout:true,lower:true,pop:true},
   lower:{logoBg:'#4f9fe6',barBg:'#16181c',text:'#ffffff',scale:1,margin:56,hideBug:'overlap'},    // look of the name graphic
   sound:{on:false,vol:0.6,score:true,buzzer:true,shot:true},
   stats:{score:true,fouls:true,arrow:true,auto:true,keys:true}       // Stats tab: what a tap also changes, half-time report options
@@ -634,6 +729,8 @@ function newGame(st){ return {
   lt:{show:false,mode:'comm',n1:'',n2:'',name:'',sub:'',pos:'bc'},  // name graphic: mode 'comm' or 'player'; pos bl bc br tl tr
   gfx:{show:''},                                            // full-screen graphic on air: '' | lineupHome | lineupAway | lineupBoth | schedule | standings | halftime
   st:freshStats(),                                          // live stats (section 12)
+  banner:'',                                                // full-width banner: '' | 'half' | 'final' (section 14)
+  cam:{on:false},                                           // true while a camera reader is driving the score (section 15)
   cd:{show:false,mode:'pre',running:false,ms:900000,t0:0,set:900000,target:0}   // countdown screen (section 13): mode 'pre' | 'half'; target = clock time it counts to (0 = a plain length)
 };}
 
@@ -770,7 +867,7 @@ function cleanDb(v){
 }
 function cleanRoom(v){ v=String(v||'').trim().replace(/[^A-Za-z0-9_-]/g,''); return v.length>=4?v.slice(0,40):''; }
 function randomRoom(){
-  var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out='', a=new Uint8Array(10);
+  var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out='', a=new Uint8Array(6);
   if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(a); else for(var j=0;j<a.length;j++) a[j]=Math.floor(Math.random()*256);
   for(var i=0;i<a.length;i++) out+=c.charAt(a[i]%c.length);
   return out;
@@ -778,8 +875,57 @@ function randomRoom(){
 function roomUrl(path){ return relay.cfg.db+'/usn/'+relay.cfg.room+(path||'')+'.json'; }
 function parseNode(v){ if(typeof v!=='string') return null; try{ return JSON.parse(v); }catch(e){ return null; } }
 
+/* ---- optional write protection ----
+   With a Firebase Web API key, every device signs in anonymously. The host stores a secret
+   write key at /usnk/<room>; a device may write to /usn/<room> only if it has registered that
+   same key at /usnw/<room>/<its id>. Neither node can be read, so watching the room (the OBS
+   overlay link) never reveals the key. Without an API key the room stays open, as before. */
+var AUTH_KEY='usn_scoreboard_auth_v1';
+var AUTH_URL=(window.USN_TEST&&window.USN_TEST.authUrl)||'https://identitytoolkit.googleapis.com/v1';
+var TOKEN_URL=(window.USN_TEST&&window.USN_TEST.tokenUrl)||'https://securetoken.googleapis.com/v1';
+var auth={tok:'',exp:0,uid:'',busy:null,reg:''};
+function randomKey(n){
+  var c='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', out='', a=new Uint8Array(n||24);
+  if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(a); else for(var j=0;j<a.length;j++) a[j]=Math.floor(Math.random()*256);
+  for(var i=0;i<a.length;i++) out+=c.charAt(a[i]%c.length);
+  return out;
+}
+function authSave(ak,rt){ try{ localStorage.setItem(AUTH_KEY,JSON.stringify({ak:ak,rt:rt})); }catch(e){} }
+function authSaved(ak){ try{ var a=JSON.parse(localStorage.getItem(AUTH_KEY)); return a&&a.ak===ak?a:null; }catch(e){ return null; } }
+function authToken(){                     // resolves to an ID token ('' when the room is open)
+  var c=relay.cfg; if(!c||!c.ak) return Promise.resolve('');
+  var id=c.room+'|'+c.wk, fresh=auth.tok&&Date.now()<auth.exp-60000;
+  if(fresh&&auth.reg===id) return Promise.resolve(auth.tok);
+  if(auth.busy) return auth.busy;
+  var ak=c.ak, saved=authSaved(ak);
+  var signUp=function(){ return fetch(AUTH_URL+'/accounts:signUp?key='+encodeURIComponent(ak),{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'})
+    .then(function(r){ if(!r.ok) throw new Error('Sign-in refused. Check the Web API key and that Anonymous sign-in is turned on.'); return r.json(); })
+    .then(function(j){ auth.tok=j.idToken; auth.uid=j.localId; auth.exp=Date.now()+(+j.expiresIn||3600)*1000; authSave(ak,j.refreshToken); }); };
+  var refresh=function(){ return fetch(TOKEN_URL+'/token?key='+encodeURIComponent(ak),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(saved.rt)})
+    .then(function(r){ if(!r.ok) throw new Error('refresh'); return r.json(); })
+    .then(function(j){ auth.tok=j.id_token; auth.uid=j.user_id; auth.exp=Date.now()+(+j.expires_in||3600)*1000; authSave(ak,j.refresh_token); }); };
+  var get=fresh?Promise.resolve():(saved&&saved.rt?refresh().catch(signUp):signUp());
+  auth.busy=get.then(registerWriter).then(function(){ relay.denied=''; return auth.tok; })
+    .catch(function(e){ relay.denied=(e&&e.message)||'Write protection: sign-in failed.'; relayStatus(); throw e; })
+    .then(function(t){ auth.busy=null; return t; },function(e){ auth.busy=null; throw e; });
+  return auth.busy;
+}
+function registerWriter(){
+  var c=relay.cfg, id=c.room+'|'+c.wk; if(auth.reg===id) return;
+  if(!c.wk) throw new Error('This link has no write key, so this device can only watch. Open the control link from the Remote tab.');
+  var q='?auth='+encodeURIComponent(auth.tok);
+  var claim=c.host?fetch(c.db+'/usnk/'+c.room+'.json'+q,{method:'PUT',body:JSON.stringify(c.wk)})
+      .then(function(r){ if(!r.ok) throw new Error('This room code is already protected with a different key. Press "New code" and connect again.'); }):Promise.resolve();
+  return claim.then(function(){ return fetch(c.db+'/usnw/'+c.room+'/'+auth.uid+'.json'+q,{method:'PUT',body:JSON.stringify(c.wk)}); })
+    .then(function(r){ if(!r.ok) throw new Error('This link\'s write key is wrong or out of date. Ask for a fresh control link.'); auth.reg=id; });
+}
+function wfetch(url,opts){                // a write to the room: adds the sign-in token when the room is protected
+  return authToken().then(function(t){ return fetch(t?url+(url.indexOf('?')<0?'?':'&')+'auth='+encodeURIComponent(t):url,opts); })
+    .then(function(r){ if(r.status===401||r.status===403){ relay.denied=relay.cfg&&relay.cfg.ak?'Write protection refused this change. Open the control link again.':'The database refused this change. If the room is write-protected, open the control link (it carries the key) on this device.'; relayStatus(); } return r; });
+}
+
 function setRelay(cfg,quiet){            // turn remote control on (cfg) or off (null)
-  relay.cfg=cfg;
+  relay.cfg=cfg; relay.denied=''; relay.timeAlt=false;
   if(isAuthority){ try{ if(cfg) localStorage.setItem(RKEY,JSON.stringify(cfg)); else localStorage.removeItem(RKEY); }catch(e){} }
   if(!quiet) bcRelay();
   relayStop(); if(cfg) relayStart();
@@ -883,7 +1029,7 @@ function pump(){                         // one request at a time; changes made 
   var todo=R.pending.filter(function(p){ return !p.sent; }); if(!todo.length) return;
   var body={}; todo.forEach(function(p){ Object.keys(p.patch).forEach(function(k){ body[k]=p.patch[k]; }); });
   R.busy=true;
-  fetch(roomUrl('/game'),{method:'PATCH',body:JSON.stringify(body)})
+  wfetch(roomUrl('/game'),{method:'PATCH',body:JSON.stringify(body)})
     .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); R.fails=0; var t=Date.now(); todo.forEach(function(p){ p.sent=t; }); })
     .catch(function(){ R.fails++; })
     .then(function(){ R.busy=false; relayStatus(); if(R.cfg) setTimeout(pump,R.fails?2000:0); });
@@ -891,7 +1037,7 @@ function pump(){                         // one request at a time; changes made 
 function putGame(){                      // replace the room's whole game with mine (host only, when connecting)
   if(!relay.cfg) return;
   var body=flatten(S.game); body.stamp=S.gs;
-  fetch(roomUrl('/game'),{method:'PUT',body:JSON.stringify(body)})
+  wfetch(roomUrl('/game'),{method:'PUT',body:JSON.stringify(body)})
     .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); relay.fails=0; })
     .catch(function(){ relay.fails++; setTimeout(function(){ if(relay.cfg&&relay.ok) putGame(); },2000); })
     .then(relayStatus);
@@ -919,7 +1065,7 @@ function makeSender(node,build){         // one request at a time, always sendin
     if(!relay.cfg) return;
     if(busy){ dirty=true; return; }
     busy=true; dirty=false;
-    fetch(roomUrl('/'+node),{method:'PUT',body:JSON.stringify(JSON.stringify(build()))})
+    wfetch(roomUrl('/'+node),{method:'PUT',body:JSON.stringify(JSON.stringify(build()))})
       .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); relay.fails=0; })
       .catch(function(){ relay.fails++; dirty=true; })
       .then(function(){ busy=false; relayStatus(); if(dirty&&relay.cfg) setTimeout(go,relay.fails?2000:0); });
@@ -930,12 +1076,12 @@ var sendSettings=makeSender('settings',function(){ return {stamp:S.ss,settings:S
 
 function measureOffset(){                // ask the server what time it is, four times, and keep the quickest answer
   if(!relay.cfg) return;
-  var best=null, n=0, url=roomUrl('/time/'+clientId);
+  var best=null, n=0;
   (function ping(){
     if(!relay.cfg) return;
-    var a=Date.now(), b=0;
-    fetch(url,{method:'PUT',body:'{".sv":"timestamp"}'})
-      .then(function(r){ b=Date.now(); return r.json(); })
+    var a=Date.now(), b=0, url=relay.timeAlt?relay.cfg.db+'/usntime/'+clientId+'.json':roomUrl('/time/'+clientId);
+    (relay.timeAlt?fetch(url,{method:'PUT',body:'{".sv":"timestamp"}'}):wfetch(url,{method:'PUT',body:'{".sv":"timestamp"}'}).catch(function(){ return {ok:false}; }))
+      .then(function(r){ b=Date.now(); if(!r.ok){ if(!relay.timeAlt){ relay.timeAlt=true; relay.denied=''; } throw new Error('time'); } return r.json(); })
       .then(function(v){ return (typeof v==='number')?v:fetch(url).then(function(r){ return r.json(); }); })
       .then(function(ts){ if(typeof ts==='number'&&(!best||b-a<best.rtt)) best={rtt:b-a,off:ts-(a+b)/2}; })
       .catch(function(){})
@@ -955,28 +1101,39 @@ function shareLink(){
   var base=(c.page||'').trim()||(/^http/.test(location.protocol)?location.origin+location.pathname:'');
   if(!base) return '';
   base=base.split('?')[0].split('#')[0];
-  return base+'?view=control&db='+encodeURIComponent(c.db)+'&room='+encodeURIComponent(c.room);
+  return base+'?view=control&db='+encodeURIComponent(c.db)+'&room='+encodeURIComponent(c.room)+(c.ak?'&ak='+encodeURIComponent(c.ak)+'&k='+encodeURIComponent(c.wk):'');
+}
+function overlayLink(){                  // for the OBS browser source: watches the room, can never change it
+  var c=relay.cfg; if(!c) return '';
+  var base=(c.page||'').trim()||(/^http/.test(location.protocol)?location.origin+location.pathname:'');
+  if(!base) return '';
+  return base.split('?')[0].split('#')[0]+'?view=overlay&db='+encodeURIComponent(c.db)+'&room='+encodeURIComponent(c.room);
 }
 function relayStatus(){
+  updateRecon();
   var o=panelOut; if(!o||!o.netText) return;
   var c=relay.cfg, text, cls='off';
   if(!c) text='Remote control is off. Only this computer can run the scoreboard.';
-  else if(relay.ok&&!relay.fails){ text='Connected to room '+c.room+'.'; cls='ok'; }
+  else if(relay.denied){ text=relay.denied; cls='bad'; }
+  else if(relay.ok&&!relay.fails){ text='Connected to room '+c.room+(c.ak?' (write-protected).':'.'); cls='ok'; }
   else if(relay.ok){ text='Connected, but the last change has not gone through yet. Trying again…'; cls='bad'; }
   else { text=relay.err||'Connecting…'; cls='bad'; }
   o.netText.textContent=text; o.netText.className='note net-'+cls;
   o.netDot.hidden=!c; o.netDot.className='netdot '+cls; o.netDot.textContent=(cls==='ok')?'● Remote on':'● Remote: not connected';
   o.shareLink.textContent=shareLink()||(c?'Fill in "Web address of the hosted page", then press Connect again.':'Connect first.');
+  if(o.obsLink) o.obsLink.textContent=overlayLink()||(c?'Fill in "Web address of the hosted page", then press Connect again.':'Connect first.');
 }
 function syncRemote(){
   if(!isAuthority||!$('#rDb')) return;
   var c=relay.cfg||{}, f=document.activeElement;
-  [['#rDb',c.db],['#rRoom',c.room],['#rPage',c.page]].forEach(function(x){ var n=$(x[0]); if(n!==f&&x[1]!==undefined) n.value=x[1]||''; });
+  [['#rDb',c.db],['#rRoom',c.room],['#rPage',c.page],['#rApiKey',c.ak]].forEach(function(x){ var n=$(x[0]); if(n!==f&&x[1]!==undefined) n.value=x[1]||''; });
   if(!$('#rRoom').value) $('#rRoom').value=randomRoom();
 }
 function relayInit(){
   var cfg=null, db=cleanDb(qs.get('db')), room=cleanRoom(qs.get('room'));
-  if(db&&room) cfg={db:db,room:room,page:/^http/.test(location.protocol)?location.origin+location.pathname:'',host:false};   // opened from a shared link
+  var clean=function(v){ return String(v||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,80); };
+  if(db&&room) cfg={db:db,room:room,page:/^http/.test(location.protocol)?location.origin+location.pathname:'',host:false,
+                    ak:clean(qs.get('ak')),wk:clean(qs.get('k'))};   // opened from a shared link (the write key only comes with the control link)
   else if(isAuthority){ try{ cfg=JSON.parse(localStorage.getItem(RKEY)); }catch(e){} if(cfg&&(!cleanDb(cfg.db)||!cleanRoom(cfg.room))) cfg=null; }
   if(cfg) setRelay(cfg); else { syncRemote(); relayStatus(); }
 }
@@ -1072,7 +1229,7 @@ var ACT = {
   intro:function(){ commit(function(st,g){ g.visible=true; fx(g,'intro'); }); },
   horn:function(){ commit(function(st,g){ fx(g,'horn'); }); },
   newGame:function(btn){ twoStep(btn,function(){ commit(function(st,g){
-    var n=newGame(st); n.fx=g.fx; n.visible=g.visible; n.lt=g.lt; n.gfx=g.gfx; n.cd=g.cd; S.game=n;
+    var n=newGame(st); n.fx=g.fx; n.visible=g.visible; n.lt=g.lt; n.gfx=g.gfx; n.cd=g.cd; n.cam=g.cam; S.game=n;
   }); toast('New game started'); }); },
   swapTeams:function(){ commit(function(st,g){
     var a=st.teams.home; st.teams.home=st.teams.away; st.teams.away=a;
@@ -1102,7 +1259,10 @@ var ACT = {
     var db=cleanDb($('#rDb').value), room=cleanRoom($('#rRoom').value), page=$('#rPage').value.trim();
     if(!db){ toast('Paste the database address first. It starts with https://'); return; }
     if(!room){ toast('The room code needs 4 or more letters or numbers'); return; }
-    setRelay({db:db,room:room,page:page,host:true}); toast('Connecting…');
+    var ak=String(($('#rApiKey')||{}).value||'').trim().replace(/[^A-Za-z0-9_-]/g,''), old=relay.cfg||{};
+    var wk=ak?((old.room===room&&old.wk)?old.wk:randomKey(24)):'';             // keep the key when reconnecting to the same room
+    auth.reg='';
+    setRelay({db:db,room:room,page:page,host:true,ak:ak,wk:wk}); toast('Connecting…');
   },
   relayDisconnect:function(){ setRelay(null); toast('Remote control is off'); },
   roomNew:function(){ $('#rRoom').value=randomRoom(); },
@@ -1317,7 +1477,7 @@ function applyGame(oldGame){
 }
 function L2(t){ return S.settings.teams[t].abbr+' '+S.game.score[t]; }
 
-function render(oldGame){ applySettings(); applyLower(); applyGame(oldGame); applyCountdown(oldGame); syncGfx(); syncPanel(); lastClockText=null; lastShotText=null; }
+function render(oldGame){ applySettings(); applyLower(); applyGame(oldGame); applyCountdown(oldGame); applyBanner(); syncGfx(); syncPanel(); syncCam(); lastClockText=null; lastShotText=null; }
 
 /* ---- lower third (name graphic) ---- */
 $('#ltImg').src=USN_LOGO;
@@ -1358,6 +1518,7 @@ function stageRect(pos,margin,w,h){     // where a box of w x h lands on the 192
 function bugShown(g){                   // is the scoreboard on screen, given the name graphic?
   if(!g||!g.visible) return false;
   if(g.cd&&g.cd.show) return false;                        // the countdown screen is in its spot
+  if(bannerShown(g)) return false;                         // the full-width banner is up
   if(gfxWanted(g)&&LIB.opts.hideBug) return false;         // a full-screen graphic is up
   var K=S.settings.look;
   return clearOfLower(g,730*K.scale,208*K.scale);
@@ -1384,6 +1545,7 @@ function fxScore(t,pts){
   }
   if(A.logo) retrigger(r.logo,'pulse');
   if(pts>=3&&A.three) retrigger(r.sweep,'go');
+  scorePop(t,pts);
   sfx(pts>=3?'three':'score');
 }
 function fxBuzzer(manual){
@@ -1475,7 +1637,7 @@ function teamSetupCard(t){ var p='teams.'+t+'.'; return ''+
 
 function buildPanel(){
   if(!isAuthority) return;
-  var tabs=[['game','Game'],['stats','Stats'],['names','Names'],['cd','Countdown'],['gfx','Graphics'],['lib','Library'],['teams','Teams'],['rules','Rules'],['look','Look'],['fx','Animations'],['presets','Presets'],['remote','Remote'],['help','Help']];
+  var tabs=[['game','Game'],['stats','Stats'],['cam','Camera'],['names','Names'],['cd','Countdown'],['gfx','Graphics'],['lib','Library'],['teams','Teams'],['rules','Rules'],['look','Look'],['fx','Animations'],['presets','Presets'],['remote','Remote'],['help','Help']];
   var base=location.href.split('?')[0].split('#')[0];
   var html='<div class="tabs">'+tabs.map(function(t,i){ return '<button class="tab'+(i?'':' on')+'" data-tab="'+t[0]+'">'+t[1]+'</button>'; }).join('')+'<span class="netdot" data-live="netDot" hidden></span></div>';
 
@@ -1520,6 +1682,7 @@ function buildPanel(){
   html+=gfxPanes();
   html+=statsPane();
   html+=cdPane();
+  html+=camPane();
 
   /* --- Teams --- */
   html+='<div class="pane" data-pane="teams">'+teamSetupCard('home')+teamSetupCard('away')+
@@ -1558,7 +1721,7 @@ function buildPanel(){
       C('anim.intro','Intro when the scoreboard appears')+C('anim.score','Score roll and flash')+C('anim.three','"3-POINTER!" banner')+
       C('anim.logo','Logo pulse when a team scores')+C('anim.shot','Shot clock turns red in the last 5 seconds')+
       C('anim.clockRed','Game clock turns red under 1 minute')+C('anim.buzzer','Buzzer flash at 0')+
-      C('anim.period','Period banners (end of quarter, halftime, final)')+C('anim.timeout','Timeout banner')+'</div>'+
+      C('anim.period','Period banners (end of quarter, halftime, final)')+C('anim.timeout','Timeout banner')+C('anim.pop','"+2" / "+3" pop beside the score')+'</div>'+
     '<div class="card"><h3>Sound</h3>'+C('sound.on','Sound effects on (untick to mute)')+
       '<div class="grid">'+F('Volume',I('sound.vol','range','min="0" max="1" step="0.05"'))+'</div>'+
       C('sound.score','Score sounds')+C('sound.buzzer','Buzzer and horn')+C('sound.shot','Shot clock violation')+
@@ -1577,14 +1740,21 @@ function buildPanel(){
       '<div class="grid">'+F('Database address (from Firebase)','<input id="rDb" placeholder="https://your-project-default-rtdb.firebaseio.com" autocapitalize="off" autocomplete="off" spellcheck="false">')+'</div>'+
       '<div class="grid g2">'+F('Room code (keep it private)','<input id="rRoom" autocapitalize="off" autocomplete="off" spellcheck="false">')+'<div class="f">&nbsp;'+B('roomNew','New code')+'</div></div>'+
       '<div class="grid">'+F('Web address of the hosted page','<input id="rPage" placeholder="https://yourname.github.io/scoreboard/" autocapitalize="off" autocomplete="off" spellcheck="false">')+'</div>'+
+      '<div class="grid">'+F('Web API key, only for write protection (leave empty for an open room)','<input id="rApiKey" placeholder="AIza…" autocapitalize="off" autocomplete="off" spellcheck="false">')+'</div>'+
       '<div class="grid g2">'+B('relayConnect','Connect','primary')+B('relayDisconnect','Disconnect')+'</div></div>'+
-    '<div class="card"><h3>Link for the phone or second laptop</h3><span class="url" data-live="shareLink"></span>'+B('relayCopy','Copy link')+
-      '<p class="note">Anyone with this link can change the score, so only send it to your scorekeeper.</p></div>'+
+    '<div class="card"><h3>Control link: phone, second laptop, camera reader</h3><span class="url" data-live="shareLink"></span>'+B('relayCopy','Copy link')+
+      '<p class="note">Anyone with this link can change the score, so only send it to your crew.</p></div>'+
+    '<div class="card"><h3>Overlay link for OBS (watch only)</h3><span class="url" data-live="obsLink"></span>'+
+      '<p class="note">Paste this into the OBS Browser Source (width 1920, height 1080). It shows the graphics and can never change anything.</p></div>'+
     '<div class="card"><h3>One-time setup</h3>'+
-      '<p class="note" style="margin-top:0"><b>1.</b> Make a free Firebase project and add a Realtime Database. In its Rules tab, paste the rules below and publish.</p>'+
+      '<p class="note" style="margin-top:0"><b>1.</b> Make a free Firebase project and add a Realtime Database. In its Rules tab, paste one of the rule sets below and publish.</p>'+
+      '<p class="note"><b>Open room</b> (simplest: anyone with the room code can change the score):</p>'+
       '<pre class="url">{\n  "rules": {\n    "usn": {\n      "$room": { ".read": true, ".write": true }\n    }\n  }\n}</pre>'+
+      '<p class="note"><b>Write-protected room</b> (anyone with the code can watch; only devices opened from the control link can change it). '+
+        'Also: in Firebase go to Build → Authentication → Get started → Sign-in method → turn on <i>Anonymous</i>, and copy the Web API key from Project settings → General into the box above.</p>'+
+      '<pre class="url">{\n  "rules": {\n    "usn": {\n      "$room": {\n        ".read": true,\n        ".write": "auth != null && root.child(\'usnw\').child($room).child(auth.uid).val() === root.child(\'usnk\').child($room).val()"\n      }\n    },\n    "usnk": {\n      "$room": { ".write": "auth != null && (!data.exists() || data.val() === newData.val())" }\n    },\n    "usnw": {\n      "$room": {\n        "$uid": { ".write": "auth != null && auth.uid === $uid && newData.val() === root.child(\'usnk\').child($room).val()" }\n      }\n    },\n    "usntime": {\n      "$id": { ".read": true, ".write": true }\n    }\n  }\n}</pre>'+
       '<p class="note"><b>2.</b> Put this file on the web (for example GitHub Pages) so a phone can open it.</p>'+
-      '<p class="note"><b>3.</b> Fill in the three boxes above on the computer that runs OBS and press Connect.</p></div></div>';
+      '<p class="note"><b>3.</b> Fill in the boxes above on the computer that runs OBS and press Connect.</p></div></div>';
 
   /* --- Help --- */
   html+='<div class="pane" data-pane="help"><div class="card"><h3>Keyboard shortcuts</h3><table class="keys">'+
@@ -1621,6 +1791,9 @@ function buildPanel(){
     else if(t.dataset.liblogo!==undefined) readLibLogo(t.files[0],t);
     else if(t.id==='libEdit'){ libEditId=t.value; renderLib(); }
     else if(t.dataset.libsel) libCommit(function(L){ L[t.dataset.libsel]=t.value; });
+    else if(t.dataset.cam) camPaneInput(t);
+    else if(t.id==='camVenue'){ CS.venue=t.value; if(CS.src==='test') CS.src='camera'; camSave(); syncCamPane(); camLayout(); }
+    else if(t.id==='camPhoto'&&t.files[0]){ var fr=new FileReader(); fr.onload=function(){ cam.photo=fr.result; CS.src='photo'; camSave(); syncCamPane(); toast('Photo ready: press Start'); }; fr.readAsDataURL(t.files[0]); t.value=''; }
   });
   $('#panelToggle').addEventListener('click',function(){ ACT.panel(); });
   renderPresets();
@@ -1666,6 +1839,8 @@ function syncPanel(){                   // copy the current state into the panel
   o.ltBtn.innerHTML=(g.lt.show?'■ Hide names':'▶ Show names')+keyFor('lower'); o.ltBtn.classList.toggle('running',!!g.lt.show);
   syncStats();
   syncCountdown();
+  syncCamPane();
+  $$('[data-bnr]',el.panel).forEach(function(n){ n.classList.toggle('on',g.banner===n.dataset.bnr); });
   $$('[data-gfx]',el.panel).forEach(function(n){ n.classList.toggle('on',gfxWanted(g)===n.dataset.gfx); });
 }
 
@@ -1935,6 +2110,8 @@ function gfxPanes(){
     '<div class="card"><h3>Show a full-screen graphic</h3><div class="grid g2" style="margin-top:0">'+GB('lineupHome','Lineup: home')+GB('lineupAway','Lineup: away')+
       GB('lineupBoth','Lineups: both')+GB('schedule','Schedule')+GB('standings','Standings')+GB('halftime','Half-time report')+'<button class="btn warn" data-act="gfx:off">Hide graphic</button></div>'+
       '<p class="note">One shows at a time. Press the same button or key again to hide it.</p></div>'+
+    '<div class="card"><h3>Full-width banner</h3><div class="grid g2" style="margin-top:0"><button class="btn" data-act="banner:half" data-bnr="half">HALFTIME banner</button><button class="btn" data-act="banner:final" data-bnr="final">FINAL banner</button></div>'+
+      '<p class="note">A band across the bottom of the screen with both teams and the score. The scoreboard steps aside while it is up. Press again to hide it.</p></div>'+
     '<div class="card"><h3>Which teams</h3><div class="grid" style="margin-top:0">'+F('Featured team: its schedule shows, and it is highlighted in the standings','<select data-libsel="sel"></select>')+'</div>'+
       '<div class="grid g2">'+F('Lineup: home team','<select data-libsel="home"></select>')+F('Lineup: away team','<select data-libsel="away"></select>')+'</div>'+
       '<div class="grid">'+B('libToBoard','Put these home and away teams on the scoreboard')+'</div>'+
@@ -2203,7 +2380,7 @@ var STATACT={
     commit(function(st,g){
       var s=g.st[t];
       D.f.forEach(function(f){ s[f]++; });
-      if(D.pts&&st.stats.score){ g.score[t]+=D.pts; fx(g,'score',t,D.pts); }
+      if(D.pts&&st.stats.score&&!(g.cam&&g.cam.on)){ g.score[t]+=D.pts; fx(g,'score',t,D.pts); }   // the camera owns the score while it reads the board
       if(k==='pf'&&st.stats.fouls) g.fouls[t]++;
       if(k==='tm'){ if(g.timeouts[t]>0) g.timeouts[t]--; freeze(g.clock); freeze(g.shot); fx(g,'timeout',t); }
       if(D.poss==='opp') possSet(g,other(t)); else if(D.poss==='self') possSet(g,t);
@@ -2298,6 +2475,7 @@ function cdLabel(m){
 }
 function cdShown(g){                     // is the countdown screen on screen?
   if(!g||!g.cd||!g.cd.show) return false;
+  if(bannerShown(g)) return false;
   if(gfxWanted(g)&&LIB.opts.hideBug) return false;         // a full-screen graphic is up
   var K=S.settings.look;
   return clearOfLower(g,730*K.scale,(cdEl.box.offsetHeight||212)*K.scale);
@@ -2463,10 +2641,758 @@ function syncCountdown(){                // called from syncPanel on every chang
 }
 
 /* ============================================================
+   14. FULL-WIDTH BANNER, "+2" SCORE POP, RECONNECTING BADGE
+   ============================================================ */
+$('#bnUsn').src=USN_LOGO;
+var bnCells={};
+TEAMS.forEach(function(t){
+  var c=$('[data-bn="'+t+'"]');
+  c.innerHTML='<div class="logo"><img alt=""><span class="mono"></span></div><span class="bn-name"></span><span class="bn-score">0</span>';
+  bnCells[t]={cell:c, logo:$('.logo',c), img:$('img',c), mono:$('.mono',c), name:$('.bn-name',c), score:$('.bn-score',c)};
+});
+function bannerShown(g){ return !!(g&&g.banner)&&!(gfxWanted(g)&&LIB.opts.hideBug); }
+function applyBanner(){
+  var st=S.settings, L=st.look, g=S.game, b=g.banner||'', box=$('#banner');
+  box.classList.toggle('gloss',!!L.gloss);
+  if(b) $('#bnTag').textContent=(b==='half')?'HALFTIME':'FINAL';
+  TEAMS.forEach(function(t){
+    var T=st.teams[t], r=bnCells[t], s=r.cell.style;
+    s.setProperty('--c1',T.color); s.setProperty('--c1d',shade(T.color,-0.2)); s.setProperty('--c2',T.color2);
+    s.setProperty('--tx',contrast(T.color)); s.setProperty('--tx2',contrast(T.color2));
+    r.name.textContent=(L.label==='name'?T.name:T.abbr)||T.name||'';                // same label choice as the scoreboard (Look tab)
+    if(T.logo){ if(r.img.getAttribute('src')!==T.logo) r.img.src=T.logo; r.img.hidden=false; r.mono.hidden=true; }
+    else{ r.img.hidden=true; r.img.removeAttribute('src'); r.mono.hidden=false;
+          r.mono.textContent=((T.abbr||T.name||'?').trim().charAt(0)||'?').toUpperCase(); }
+    r.logo.classList.toggle('badge',!!L.badge||!T.logo);
+    r.score.textContent=g.score[t];
+  });
+  box.classList.toggle('on',bannerShown(g));
+}
+function scorePop(t,pts){                 // "+2" floats out beside the row whose score changed
+  if(!S.settings.anim.pop||!(pts>0)) return;
+  var r=rows[t], pp=document.createElement('span');
+  pp.className='ptpop'+(S.settings.look.pos.charAt(1)==='r'&&mode!=='control'?' left':'');
+  pp.textContent='+'+pts;
+  pp.style.top=(r.row.offsetTop+r.row.offsetHeight/2-32)+'px';
+  el.wrap.appendChild(pp);
+  setTimeout(function(){ pp.remove(); },1600*D());
+}
+var reconTimer=0;
+function updateRecon(){                   // overlay only: show a quiet badge if the room connection drops for more than 3 s
+  var n=$('#recon'), bad=!!relay.cfg&&(!relay.ok||!relay.cache);
+  clearTimeout(reconTimer);
+  if(!bad||mode==='control'){ n.classList.remove('on'); return; }
+  reconTimer=setTimeout(function(){ if(relay.cfg&&(!relay.ok||!relay.cache)) n.classList.add('on'); },3000);
+}
+ACT.banner=function(kind){ commit(function(st,g){ g.banner=(g.banner===kind)?'':kind; }); };
+
+/* ============================================================
+   15. CAMERA READER
+   A phone (or laptop) camera looks at the gym's scoreboard. Each box
+   drawn over the picture is read about twice a second with a
+   seven-segment LED reader (Tesseract and an AI check are optional
+   back-ups). A number only counts after it reads the same several
+   times in a row; odd jumps wait for a tap to confirm. Accepted
+   numbers go through commit(), so they reach the overlay and every
+   other device exactly like a button press would.
+   Everything set up here (boxes, venues, AI key) stays on this
+   device: it is never sent to the room.
+   ============================================================ */
+var CKEY='usn_cam_v1';
+var CREG=[                              // key, label, what it is, team, on by default, short label on the box
+  ['home','Home score','score','home',true,'HOME'], ['away','Away score','score','away',true,'AWAY'],
+  ['clock','Game clock','clock','',true,'CLOCK'],    ['period','Period','period','',true,'PER'],
+  ['shot','Shot clock','shot','',false,'SHOT'],
+  ['hfls','Home fouls','fouls','home',false,'H FLS'], ['afls','Away fouls','fouls','away',false,'A FLS'],
+  ['htol','Home timeouts','tol','home',false,'H TOL'], ['atol','Away timeouts','tol','away',false,'A TOL']
+];
+var CREG_DEFAULT={                      // where the boxes start (fractions of the picture); also where the test board draws its numbers
+  home:{x:.17,y:.30,w:.15,h:.22}, away:{x:.68,y:.30,w:.15,h:.22}, clock:{x:.40,y:.20,w:.20,h:.17},
+  period:{x:.465,y:.47,w:.07,h:.13}, shot:{x:.465,y:.66,w:.07,h:.12},
+  hfls:{x:.18,y:.64,w:.06,h:.13}, afls:{x:.76,y:.64,w:.06,h:.13}, htol:{x:.26,y:.64,w:.05,h:.13}, atol:{x:.69,y:.64,w:.05,h:.13}
+};
+function camDefaultRegions(all){
+  var r={}; CREG.forEach(function(d){ var b=CREG_DEFAULT[d[0]]; r[d[0]]={x:b.x,y:b.y,w:b.w,h:b.h,on:all?true:d[4]}; }); return r;
+}
+function camLoad(){
+  var c=null; try{ c=JSON.parse(localStorage.getItem(CKEY)); }catch(e){}
+  var d={venue:'Gym',venues:{'Gym':{regions:camDefaultRegions(false)}},maxJump:3,frames:3,every:500,tess:false,ai:false,aiKey:'',aiEvery:8,src:'camera',auto:true};
+  if(c&&typeof c==='object') Object.keys(d).forEach(function(k){ if(c[k]!==undefined) d[k]=c[k]; });
+  if(!d.venues||!Object.keys(d.venues).length) d.venues={'Gym':{regions:camDefaultRegions(false)}};
+  if(!d.venues[d.venue]) d.venue=Object.keys(d.venues)[0];
+  d.venues['Test board']={regions:camDefaultRegions(true)};     // always there, always matches the simulator
+  return d;
+}
+var CS=camLoad();
+function camSave(){ try{ var c=clone(CS); delete c.venues['Test board']; localStorage.setItem(CKEY,JSON.stringify(c)); }catch(e){} }
+function camRegions(){ return CS.venues[CS.src==='test'?'Test board':CS.venue].regions; }
+
+var cam={running:false, stream:null, srcEl:null, timer:0, cal:false, val:{}, pend:[], undo:[], photo:'',
+         wake:null, crop:null, cctx:null, ui:false, edit:'', ai:{busy:false,at:0,msg:'',warn:{}}, tess:{busy:false,worker:null,loading:false,res:{}}};
+CREG.forEach(function(d){ cam.val[d[0]]={hist:[],acc:null,last:null,status:'',ignored:null}; });
+var clk={val:null,first:0,lastChange:0,run:null,hist:[],lastFix:0}, sclk={val:null,first:0,lastChange:0,run:null,hist:[],lastFix:0};
+
+/* ---- reading one box ---- */
+function camCrop(src,sw,sh,R){
+  var sx=R.x*sw, sy=R.y*sh, w=Math.max(4,R.w*sw), h=Math.max(4,R.h*sh), k=Math.min(1,128/h);
+  var dw=Math.max(4,Math.round(w*k)), dh=Math.max(4,Math.round(h*k));
+  if(!cam.crop){ cam.crop=document.createElement('canvas'); cam.cctx=cam.crop.getContext('2d',{willReadFrequently:true}); }
+  cam.crop.width=dw; cam.crop.height=dh;
+  cam.cctx.drawImage(src,sx,sy,w,h,0,0,dw,dh);
+  return cam.cctx.getImageData(0,0,dw,dh);
+}
+function parseBoardClock(digits,dot,expected){      // "817" -> 8:17, "169" + dot -> 16.9 s
+  var D=digits;
+  if(!D) return null;
+  var asMS=null, asST=null;
+  if(D.length>=3&&D.length<=4){ var ss=+D.slice(-2), mm=+D.slice(0,-2); if(ss<60) asMS=(mm*60+ss)*1000; }
+  if(D.length>=2&&D.length<=3){ var sec=+D.slice(0,-1), t=+D.slice(-1); if(sec<60) asST=sec*1000+t*100; }
+  if(D.length===2&&!dot){ var s2=+D; if(s2<60) asMS=s2*1000; }
+  if(D.length===1) return (+D)*1000;
+  if(dot&&asST!=null) return asST;
+  if(asMS!=null&&asST!=null) return Math.abs(asST-expected)<Math.abs(asMS-expected)?asST:asMS;   // dot missed: pick the one nearer the clock we expect
+  return asMS!=null?asMS:asST;
+}
+function camParse(kind,res){
+  if(!res||res.blank||!res.digits.length) return {v:null,conf:0};
+  var D=res.digits.map(function(d){ return d.ch; }).join('');
+  var dot=/\d\.\d/.test(res.text||'');                       // a decimal point between two digits (tenths of a second)
+  if(kind==='clock'){ var exp=clk.val!=null?clk.val:rem(S.game.clock); var ms=parseBoardClock(D,dot,exp); return {v:ms,conf:ms==null?0:res.conf}; }
+  if(kind==='shot'){
+    var v=(dot&&D.length>=2)?(+D.slice(0,-1))*1000+(+D.slice(-1))*100:(+D)*1000; return {v:D.length>3?null:v,conf:res.conf}; }
+  if(D.length>3) return {v:null,conf:0};
+  var n=+D;
+  if(kind==='period'&&(n<1||n>9)) return {v:null,conf:0};
+  if((kind==='fouls'||kind==='tol')&&n>30) return {v:null,conf:0};
+  return {v:n,conf:res.conf};
+}
+
+/* ---- the loop ---- */
+function camSize(){ var s=cam.srcEl; if(!s) return [0,0];
+  return [s.videoWidth||s.naturalWidth||s.width||0, s.videoHeight||s.naturalHeight||s.height||0]; }
+function camTick(){
+  if(!cam.running) return;
+  if(CS.src==='test') simDraw();
+  var sz=camSize(), sw=sz[0], sh=sz[1]; if(!sw||!sh) return;
+  var R=camRegions();
+  CREG.forEach(function(d){
+    var k=d[0], box=R[k]; if(!box||!box.on) return;
+    var res;
+    try{ res=readDigits(camCrop(cam.srcEl,sw,sh,box),{wantBin:CS.tess}); }catch(e){ res={blank:true,digits:[],conf:0}; }
+    var p=camParse(d[2],res);
+    var T=cam.tess.res[k];
+    if(p.conf<0.5&&CS.tess){                                         // weak seven-segment read: try Tesseract
+      if(T&&now()-T.at<1600&&T.v!=null) p={v:T.v,conf:0.6,tess:true};
+      tessQueue(k,d[2],res);
+    }
+    camFeed(d,p);
+  });
+  if(CS.ai&&CS.aiKey&&!cam.ai.busy&&now()-cam.ai.at>Math.max(5,+CS.aiEvery||8)*1000) aiCheck();
+  syncCam();
+}
+function camFeed(d,p){
+  var k=d[0], V=cam.val[k], kind=d[2];
+  V.last=p;
+  if(kind==='clock'){ V.status=clockFeed(clk,p,'clock'); return; }
+  if(kind==='shot'){ V.status=clockFeed(sclk,p,'shot'); return; }
+  V.hist.push(p.v==null||p.conf<0.45?null:p.v); if(V.hist.length>8) V.hist.shift();
+  var F=Math.max(2,Math.min(6,+CS.frames||3)), h=V.hist.slice(-F);
+  var stable=h.length===F&&h[0]!==null&&h.every(function(x){ return x===h[0]; });
+  if(stable&&h[0]!==V.acc) camDecide(d,h[0]);
+  var nulls=V.hist.slice(-2).filter(function(x){ return x===null; }).length;
+  var pend=cam.pend.some(function(q){ return q.k===k; });
+  V.status=(pend||nulls===2)?'r':(p.v===V.acc&&p.conf>=0.7&&!cam.ai.warn[k])?'g':'a';
+}
+function camDecide(d,v){
+  var k=d[0], V=cam.val[k], kind=d[2], team=d[3], g=S.game;
+  if(!CS.auto||cam.cal) return;                                      // reading only (or boxes being moved): nothing changes
+  if(kind==='score'){
+    var base=V.acc!=null?V.acc:g.score[team], diff=v-base;
+    var dropPend=function(){ var n=cam.pend.length; cam.pend=cam.pend.filter(function(q){ return q.k!==k; }); if(n!==cam.pend.length) renderPend(); };
+    if(diff===0){ V.acc=v; dropPend(); return; }
+    if(diff>0&&diff<=(+CS.maxJump||3)){ V.acc=v; dropPend(); camApplyScore(team,v); return; }
+    if(V.ignored===v) return;
+    if(!cam.pend.some(function(q){ return q.k===k&&q.v===v; })){
+      cam.pend=cam.pend.filter(function(q){ return q.k!==k; });
+      cam.pend.push({k:k,v:v,from:base,team:team,label:d[1]}); renderPend();
+    }
+    return;
+  }
+  V.acc=v;
+  if(kind==='period'&&g.period!==v){ camPushUndo(); commit(function(st,gg){ var up=v>gg.period; gg.period=v; gg.final=false; if(up) fx(gg,'period'); }); }
+  if(kind==='fouls'&&g.fouls[team]!==v) commit(function(st,gg){ gg.fouls[team]=v; });
+  if(kind==='tol'&&g.timeouts[team]!==v) commit(function(st,gg){ gg.timeouts[team]=v; });
+}
+function camApplyScore(team,v){
+  camPushUndo();
+  commit(function(st,g){ var was=g.score[team]; g.score[team]=v; if(v>was) fx(g,'score',team,v-was); });
+}
+/* The overlay runs the clock by itself from a start time. The camera only corrects it:
+   when the board starts or stops, and when the board ticks over and we have drifted. */
+function clockFeed(C,p,which){
+  var t=now();
+  if(p.v==null||p.conf<0.55) return 'a';
+  C.hist.push({t:t,v:p.v}); if(C.hist.length>10) C.hist.shift();
+  var prev=C.hist.length>1?C.hist[C.hist.length-2]:null;
+  var fits=C.val==null||p.v===C.val||(p.v<C.val&&C.val-p.v<=(t-(C.seenAt||t))+1500);
+  if(!fits){                                                         // a big jump (reset, new period): needs two matching reads
+    if(!(prev&&prev.v===p.v)) return 'a';
+    C.lastChange=0; C.first=t; C.run=null;
+  }
+  var changed=C.val!=null&&p.v!==C.val;
+  if(changed){ if(p.v<C.val) C.run=true; C.lastChange=t; }
+  if(C.val==null||!fits) C.first=t;
+  C.val=p.v; C.seenAt=t;
+  var still=t-Math.max(C.lastChange,C.first);
+  if(still>(p.v<60000?900:1800)) C.run=false;                        // the number has not moved: the board is stopped
+  if(!CS.auto||cam.cal||C.run===null) return 'g';
+  var g=S.game, c=which==='clock'?g.clock:g.shot, gm=rem(c), ms=C.val, tol=ms<60000?350:1150;
+  if(C.run&&changed&&ms>=60000) ms=Math.max(0,ms-250);              // it ticked over somewhere in the last half-second
+  if(C.run!==c.running){ camSetClock(which,C.run,ms); }
+  else if(C.run&&changed&&Math.abs(gm-ms)>tol&&t-C.lastFix>1800){ camSetClock(which,true,ms); C.lastFix=t; }
+  else if(!C.run&&Math.abs(gm-ms)>150){ camSetClock(which,false,ms); }
+  return Math.abs(rem(which==='clock'?S.game.clock:S.game.shot)-C.val)<=tol+300?'g':'a';
+}
+function camSetClock(which,running,ms){
+  commit(function(st,g){
+    var c={running:false,ms:Math.max(0,ms),t0:0};
+    if(running&&ms>0){ c.running=true; c.t0=now(); }
+    if(which==='clock'){
+      g.clock=c;
+      var camShot=camRegions().shot&&camRegions().shot.on;
+      if(!camShot&&st.rules.shotOn&&st.rules.shotLinked){ if(c.running){ freeze(g.shot); run(g.shot); } else freeze(g.shot); }
+    } else g.shot=c;
+  });
+}
+
+/* ---- confirm / undo ---- */
+function camPushUndo(){
+  var g=S.game; cam.undo.push(clone({score:g.score,fouls:g.fouls,timeouts:g.timeouts,period:g.period,clock:g.clock,banner:g.banner||''}));
+  if(cam.undo.length>60) cam.undo.shift();
+}
+var CAMACT={
+  camStart:function(){ camStart(); },
+  camExit:function(){ camStop(); },
+  camSrc:function(s){ CS.src=s; camSave(); syncCamPane(); if(cam.running){ camStop(true); camStart(); } },
+  camAuto:function(){ CS.auto=!CS.auto; camSave(); CREG.forEach(function(d){ cam.val[d[0]].acc=null; }); clk.run=null; sclk.run=null; cam.pend=[]; renderPend();
+    camShare(); syncCam(); toast(CS.auto?'Auto-read on: the board drives the overlay':'Auto-read off: buttons only'); },
+  camCal:function(){ cam.cal=!cam.cal; camBuildCtl(); syncCam(); },
+  camAdd:function(t,n){ n=+n; camPushUndo(); commit(function(st,g){ g.score[t]=Math.max(0,g.score[t]+n); if(n>0) fx(g,'score',t,n); }); },
+  camEdit:function(t){ cam.edit=cam.edit===t?'':t; camBuildCtl(); syncCam(); var i=$('#camUI [data-editin="'+t+'"]'); if(i){ i.value=S.game.score[t]; i.focus(); i.select(); } },
+  camSet:function(t){ var i=$('#camUI [data-editin="'+t+'"]'), v=parseInt(i&&i.value,10);
+    if(isNaN(v)||v<0||v>999){ toast('Type a score from 0 to 999'); return; }
+    camPushUndo(); commit(function(st,g){ g.score[t]=v; }); cam.val[t].acc=null; cam.edit=''; camBuildCtl(); syncCam(); },
+  camUndo:function(){ var u=cam.undo.pop(); if(!u){ toast('Nothing to undo'); return; }
+    commit(function(st,g){ g.score=u.score; g.fouls=u.fouls; g.timeouts=u.timeouts; g.period=u.period; g.clock=u.clock; g.banner=u.banner; }); toast('Undone'); },
+  camPend:function(i,use){ var q=cam.pend[+i]; if(!q) return; cam.pend.splice(+i,1);
+    var V=cam.val[q.k];
+    if(use==='1'){ V.acc=q.v; camApplyScore(q.team,q.v); } else { V.ignored=q.v; V.acc=q.from; }
+    renderPend(); syncCam(); },
+  camClock:function(){ camPushUndo(); ACT.clockToggle(); },
+  camClockReset:function(){ camPushUndo(); ACT.clockFull(); },
+  camPer:function(n){ camPushUndo(); if(+n>0) ACT.nextPeriod(); else ACT.prevPeriod(); },
+  camBanner:function(k){ camPushUndo(); ACT.banner(k); },
+  camCalDone:function(){ camSave(); cam.cal=false; camBuildCtl(); syncCam(); toast('Boxes saved for '+(CS.src==='test'?'the test board':CS.venue)); },
+  camVenueNew:function(){ var n=($('#camVenueName')||{}).value; n=String(n||'').trim().slice(0,40);
+    if(!n||n==='Test board'){ toast('Type a name for the venue first'); return; }
+    if(!CS.venues[n]) CS.venues[n]={regions:clone(camRegions())};
+    CS.venue=n; if(CS.src==='test') CS.src='camera'; camSave(); syncCamPane(); toast('Venue "'+n+'" saved'); },
+  camVenueDel:function(btn){ var names=Object.keys(CS.venues).filter(function(v){ return v!=='Test board'; });
+    if(names.length<=1){ toast('Keep at least one venue'); return; }
+    twoStep(btn,function(){ delete CS.venues[CS.venue]; CS.venue=Object.keys(CS.venues).filter(function(v){ return v!=='Test board'; })[0]; camSave(); syncCamPane(); }); },
+  camResetBoxes:function(){ CS.venues[CS.venue].regions=camDefaultRegions(false); camSave(); toast('Boxes reset'); }
+};
+Object.keys(CAMACT).forEach(function(k){ ACT[k]=CAMACT[k]; });
+function camShare(){                     // tell every device whether the board is driving the score (the Stats tab then stops adding points)
+  var on=cam.running&&CS.auto&&!!(camRegions().home.on||camRegions().away.on);
+  if(!!(S.game.cam&&S.game.cam.on)!==on) commit(function(st,g){ g.cam={on:on}; });
+}
+
+/* ---- starting and stopping ---- */
+function camStart(){
+  if(!isAuthority) return;
+  camBuildUI();
+  $('#camUI').classList.add('on'); cam.ui=true; cam.cal=false; camBuildCtl();
+  var stage=$('#cStage');
+  $$('video,canvas.src,img.src',stage).forEach(function(n){ n.remove(); });
+  var go=function(el){ cam.srcEl=el; stage.insertBefore(el,stage.firstChild); cam.running=true;
+    clearInterval(cam.timer); cam.timer=setInterval(camTick,Math.max(150,+CS.every||500));
+    camLayout(); camShare(); syncCam(); camWake(); };
+  if(CS.src==='test'){ var c=document.createElement('canvas'); c.className='src'; c.width=1280; c.height=720; simReset(); go(c); return; }
+  if(CS.src==='photo'){
+    if(!cam.photo){ toast('Choose a photo of the scoreboard first'); camStop(true); return; }
+    var im=new Image(); im.className='src'; im.onload=function(){ go(im); }; im.src=cam.photo; return;
+  }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast('The camera only works on the https:// page (GitHub Pages) or on this computer'); camStop(true); return; }
+  navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})
+    .then(function(stream){
+      cam.stream=stream;
+      var v=document.createElement('video'); v.setAttribute('playsinline',''); v.muted=true; v.autoplay=true; v.srcObject=stream;
+      v.onloadedmetadata=function(){ v.play().catch(function(){}); camLayout(); };
+      go(v);
+    })
+    .catch(function(e){ toast('Camera blocked: '+(e&&e.name==='NotAllowedError'?'allow camera access in the browser settings':(e&&e.message||'not available'))); camStop(true); });
+  try{ var fe=$('#camUI'); if(fe.requestFullscreen&&mode==='control') fe.requestFullscreen().then(function(){ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }).catch(function(){}); }catch(e){}
+}
+function camStop(keepUI){
+  cam.running=false; clearInterval(cam.timer);
+  if(cam.stream){ cam.stream.getTracks().forEach(function(t){ t.stop(); }); cam.stream=null; }
+  if(cam.wake){ try{ cam.wake.release(); }catch(e){} cam.wake=null; }
+  if(!keepUI){ $('#camUI').classList.remove('on'); cam.ui=false; try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} }
+  camShare();
+}
+function camWake(){
+  if(!cam.running||cam.wake||!navigator.wakeLock) return;
+  navigator.wakeLock.request('screen').then(function(w){ cam.wake=w; w.addEventListener('release',function(){ cam.wake=null; }); },function(){});
+}
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') camWake(); });
+window.addEventListener('resize',function(){ if(cam.ui) camLayout(); });
+
+/* ---- seven-segment LED digit reader ----
+   readDigits(img, opts) -> {text, conf, digits:[{ch,conf}], punct:[...], blank}
+   img = {data: RGBA bytes, width, height}  (a crop around ONE number)
+   Works on bright digits on a dark board (LED / bulb boards) and, with
+   auto polarity, dark digits on a light board. */
+var SEG_PATTERNS = {             // segments a b c d e f g
+  '0':'1111110','1':'0110000','2':'1101101','3':'1111001','4':'0110011',
+  '5':'1011011','6':'1011111','7':'1110000','8':'1111111','9':'1111011'
+};
+var SEG_ALT = {'6':['0011111'],'9':['1110011'],'7':['1110010','1110001']};   // tail-less 6 / 9, 7 with a hook
+var SEG_LIST = [];
+Object.keys(SEG_PATTERNS).forEach(function(d){ SEG_LIST.push([d,SEG_PATTERNS[d]]); (SEG_ALT[d]||[]).forEach(function(p){ SEG_LIST.push([d,p]); }); });
+
+function ssResample(img, H){     // area-average (down) / bilinear (up) to height H, keeping aspect; returns brightness + colour maps
+  var w=img.width, h=img.height, W=Math.max(4,Math.min(900,Math.round(w*H/h)));
+  var val=new Float32Array(W*H), sat=new Float32Array(W*H), sx=w/W, sy=h/H, d=img.data;
+  for(var y=0;y<H;y++){
+    var y0=y*sy, y1=y0+sy;
+    for(var x=0;x<W;x++){
+      var x0=x*sx, x1=x0+sx, mv=0, ms=0, n=0;
+      var ya=Math.floor(y0), yb=Math.max(ya+1,Math.ceil(y1)), xa=Math.floor(x0), xb=Math.max(xa+1,Math.ceil(x1));
+      for(var yy=ya;yy<yb&&yy<h;yy++) for(var xx=xa;xx<xb&&xx<w;xx++){
+        var i=(yy*w+xx)*4, r=d[i], g=d[i+1], b=d[i+2], mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+        mv+=mx; ms+=mx-mn; n++;
+      }
+      val[y*W+x]=n?mv/n:0; sat[y*W+x]=n?ms/n:0;
+    }
+  }
+  return {W:W,H:H,val:val,sat:sat};
+}
+function ssBlur(a,W,H,r){         // box blur, separable
+  if(r<1) return a;
+  var t=new Float32Array(W*H), o=new Float32Array(W*H), x, y, k, s, n;
+  for(y=0;y<H;y++) for(x=0;x<W;x++){ s=0;n=0; for(k=-r;k<=r;k++){ var xx=x+k; if(xx>=0&&xx<W){ s+=a[y*W+xx]; n++; } } t[y*W+x]=s/n; }
+  for(y=0;y<H;y++) for(x=0;x<W;x++){ s=0;n=0; for(k=-r;k<=r;k++){ var yy=y+k; if(yy>=0&&yy<H){ s+=t[yy*W+x]; n++; } } o[y*W+x]=s/n; }
+  return o;
+}
+function ssOtsu(a){
+  var hist=new Array(256).fill(0), N=a.length, i;
+  for(i=0;i<N;i++) hist[Math.max(0,Math.min(255,Math.round(a[i])))]++;
+  var sum=0; for(i=0;i<256;i++) sum+=i*hist[i];
+  var sB=0,wB=0,best=0,thr=128;
+  for(i=0;i<256;i++){ wB+=hist[i]; if(!wB) continue; var wF=N-wB; if(!wF) break; sB+=i*hist[i];
+    var mB=sB/wB, mF=(sum-sB)/wF, v=wB*wF*(mB-mF)*(mB-mF); if(v>best){ best=v; thr=i; } }
+  return thr;
+}
+function ssSplitRun(col,r,dh,out){
+  var w=r[1]-r[0]+1;
+  if(w<=dh*0.68){ out.push(r); return; }
+  var lo=r[0]+Math.round(dh*0.3), hi=r[1]-Math.round(dh*0.3), best=-1, bv=1e9, mx=0, x;
+  for(x=r[0];x<=r[1];x++) if(col[x]>mx) mx=col[x];
+  for(x=lo;x<=hi;x++) if(col[x]<bv){ bv=col[x]; best=x; }
+  if(best<0||bv>mx*0.55){ out.push(r); return; }
+  ssSplitRun(col,[r[0],best-1],dh,out); ssSplitRun(col,[best+1,r[1]],dh,out);
+}
+function ssRotate(on,W,H,deg){       // rotate the binary map about its centre (nearest neighbour)
+  if(!deg) return on;
+  var r=deg*Math.PI/180, c=Math.cos(r), s=Math.sin(r), cx=W/2, cy=H/2, o=new Uint8Array(W*H);
+  for(var y=0;y<H;y++) for(var x=0;x<W;x++){
+    var sx=Math.round(c*(x-cx)-s*(y-cy)+cx), sy=Math.round(s*(x-cx)+c*(y-cy)+cy);
+    if(sx>=0&&sx<W&&sy>=0&&sy<H&&on[sy*W+sx]) o[y*W+x]=1;
+  }
+  return o;
+}
+function ssAutoRotate(on,W,H){        // board seen at an angle: pick the rotation that lines up the horizontal segments
+  var best={a:0,sc:-1,on:on};
+  for(var a=-20;a<=20;a+=2){
+    var m=ssRotate(on,W,H,a), row=new Array(H).fill(0), sc=0;
+    for(var y=0;y<H;y++) for(var x=0;x<W;x++) if(m[y*W+x]) row[y]++;
+    for(y=0;y<H;y++) sc+=row[y]*row[y];
+    if(sc>best.sc*1.03||(Math.abs(a)<Math.abs(best.a)&&sc>=best.sc)) best={a:a,sc:Math.max(sc,best.sc),on:m};
+  }
+  return best;
+}
+function ssDeskew(on,W,H){           // undo italic / camera tilt: pick the shear that leaves the clearest gaps between digits
+  var best=null;
+  for(var k=-0.35;k<=0.351;k+=0.05){
+    var col=new Array(W).fill(0);
+    for(var y=0;y<H;y++){ var off=Math.round(k*(y-H/2)); for(var x=0;x<W;x++) if(on[y*W+x]){ var xx=x-off; if(xx>=0&&xx<W) col[xx]++; } }
+    var sq=0; for(x=0;x<W;x++) sq+=col[x]*col[x];      // sharper columns = higher sum of squares
+    if(!best||sq>best.sq) best={k:k,sq:sq};
+  }
+  if(Math.abs(best.k)<0.01) return {on:on,k:0};
+  var o=new Uint8Array(W*H);
+  for(y=0;y<H;y++){ var off2=Math.round(best.k*(y-H/2)); for(x=0;x<W;x++) if(on[y*W+x]){ var x2=x-off2; if(x2>=0&&x2<W) o[y*W+x2]=1; } }
+  return {on:o,k:best.k};
+}
+function ssClean(on,W,H){            // remove specks and shapes that are only partly inside the box
+  var lab=new Int32Array(W*H), n=0, comps=[], st=[], i;
+  for(i=0;i<W*H;i++){ if(!on[i]||lab[i]) continue; n++; var c={n:n,area:0,x0:W,x1:0,y0:H,y1:0}; st.length=0; st.push(i); lab[i]=n;
+    while(st.length){ var p=st.pop(), x=p%W, y=(p-x)/W; c.area++; if(x<c.x0)c.x0=x; if(x>c.x1)c.x1=x; if(y<c.y0)c.y0=y; if(y>c.y1)c.y1=y;
+      var nb=[p-1,p+1,p-W,p+W]; for(var k=0;k<4;k++){ var q=nb[k]; if(q<0||q>=W*H) continue; if((k===0&&x===0)||(k===1&&x===W-1)) continue; if(on[q]&&!lab[q]){ lab[q]=n; st.push(q); } } }
+    comps.push(c); }
+  if(!comps.length) return on;
+  var maxH=0; comps.forEach(function(c){ var h=c.y1-c.y0+1; if(h>maxH) maxH=h; });
+  var keep={};
+  comps.forEach(function(c){ var h=c.y1-c.y0+1, edge=(c.y0===0||c.y1===H-1);
+    if(c.area<W*H*0.002) return;                          // speck
+    if(edge&&h<maxH*0.5) return;                          // cut-off shape at the top or bottom of the box
+    keep[c.n]=1; });
+  var o=new Uint8Array(W*H); for(i=0;i<W*H;i++) if(lab[i]&&keep[lab[i]]) o[i]=1;
+  return o;
+}
+function ssPct(a,p){ var b=Array.prototype.slice.call(a).sort(function(x,y){return x-y;}); return b[Math.min(b.length-1,Math.floor(p*b.length))]; }
+
+function readDigits(img, opts){
+  opts=opts||{};
+  var H=64, R=ssResample(img,H), W=R.W;
+  // LEDs are bright and usually coloured: mix brightness with a little saturation so white text glare counts less
+  var lum=new Float32Array(W*H); for(var i=0;i<W*H;i++) lum[i]=Math.min(255,R.val[i]*0.85+R.sat[i]*0.3);
+  var p5=ssPct(lum,0.05), p97=ssPct(lum,0.97);
+  if(p97-p5<35) return {text:'',conf:0,digits:[],punct:[],blank:true,why:'no contrast'};
+  var bl=ssBlur(lum,W,H,Math.max(1,Math.round(H/26)));          // melt LED dots into solid segments
+  var otsu=ssOtsu(bl), hi=ssPct(bl,0.985), thr=otsu+(hi-otsu)*(opts.thrK==null?0.3:opts.thrK);
+  var on=new Uint8Array(W*H), cnt=0;
+  for(i=0;i<W*H;i++){ if(bl[i]>thr){ on[i]=1; cnt++; } }
+  var rot=0, shear=0;
+  if(opts.angle!=null){ rot=opts.angle; on=ssRotate(on,W,H,rot); }
+  else if(!opts.noDeskew){ var ro=ssAutoRotate(on,W,H); on=ro.on; rot=ro.a; }
+  if(!opts.noDeskew){ var sk=ssDeskew(on,W,H); on=sk.on; shear=sk.k; }
+  if(opts.invert||(!opts.noAuto&&cnt>W*H*0.55)){ cnt=0; for(i=0;i<W*H;i++){ on[i]=on[i]?0:1; cnt+=on[i]; } }
+  if(cnt<W*H*0.02) return {text:'',conf:0,digits:[],punct:[],blank:true,why:'nothing lit'};
+  on=ssClean(on,W,H);
+  // vertical band that holds the digits
+  var row=new Array(H).fill(0), col=new Array(W).fill(0), x, y;
+  for(y=0;y<H;y++) for(x=0;x<W;x++) if(on[y*W+x]){ row[y]++; col[x]++; }
+  var rmax=Math.max.apply(null,row), top=0, bot=H-1;
+  while(top<H&&row[top]<rmax*0.12) top++;
+  while(bot>0&&row[bot]<rmax*0.12) bot--;
+  var dh=bot-top+1; if(dh<H*0.25) return {text:'',conf:0,digits:[],punct:[],blank:true,why:'too short'};
+  // recount columns inside the band only
+  col.fill(0); for(y=top;y<=bot;y++) for(x=0;x<W;x++) if(on[y*W+x]) col[x]++;
+  var runs=[], inRun=false, start=0, cmax=Math.max.apply(null,col), minCol=Math.max(1,dh*0.05);
+  for(x=0;x<=W;x++){ var v=x<W&&col[x]>=minCol;
+    if(v&&!inRun){ inRun=true; start=x; } else if(!v&&inRun){ inRun=false; runs.push([start,x-1]); } }
+  // a run wider than one digit: cut it at the lowest column valley (digits joined by glow)
+  var cut=[]; runs.forEach(function(r){ ssSplitRun(col,r,dh,cut); }); runs=cut;
+  var merged=[], gapMax=Math.max(1,Math.round(dh*0.05));      // stitch tiny gaps (broken segments)
+  runs.forEach(function(r){ var L=merged[merged.length-1];
+    if(L&&r[0]-L[1]-1<=gapMax&&(r[1]-r[0]+1<dh*0.2||L[1]-L[0]+1<dh*0.2)&&r[1]-L[0]+1<dh*0.8) L[1]=r[1]; else merged.push(r.slice()); });
+  var blobs=[];
+  merged.forEach(function(r){
+    var w=r[1]-r[0]+1;
+    if(w>dh*0.95){                                              // two digits touching: split evenly
+      var n=Math.max(2,Math.round(w/(dh*0.6)));
+      for(var k=0;k<n;k++) blobs.push([r[0]+Math.round(k*w/n), r[0]+Math.round((k+1)*w/n)-1]);
+    } else if(w>dh*0.42){                                        // "1" glued to the next digit?
+      var lc=0, gapAt=-1;
+      for(var xq=r[0];xq<r[0]+Math.round(w*0.4);xq++){ if(col[xq]>dh*0.65) lc=xq; else if(lc&&col[xq]<=dh*0.1){ gapAt=xq; break; } }
+      if(gapAt>0&&gapAt-r[0]<dh*0.2){ blobs.push([r[0],gapAt-1]); blobs.push([gapAt+1,r[1]]); }
+      else blobs.push(r);
+    } else blobs.push(r);
+  });
+  var out=[], punct=[], text='';
+  blobs.forEach(function(b){
+    var x0=b[0], x1=b[1], w=x1-x0+1, t=H, bb=-1, rows=0;
+    for(y=top;y<=bot;y++){ var any=0; for(x=x0;x<=x1;x++) if(on[y*W+x]){ any=1; break; } if(any){ rows++; if(y<t) t=y; bb=y; } }
+    if(bb<0) return;
+    var bh=bb-t+1, cover=rows/dh, yc=((t+bb)/2-top)/dh;
+    if(bh<dh*0.45||(w<dh*0.3&&cover<0.6)){                       // a dot or colon, not a digit
+      if(w>dh*0.5) return;                                       // a wide short smear: ignore
+      var kind=(bh<dh*0.45)?(yc>0.62?'.':(yc<0.4?"'":':')):':';
+      punct.push({kind:kind,x:x0}); if(kind==='.'||kind===':') text+=kind; return;
+    }
+    if(w<dh*0.34){                                               // narrow: a "1", or a squeezed digit seen from the side
+      var full=0, rr=0, upX=0, upN=0, loX=0, loN=0;
+      for(y=t;y<=bb;y++){ var l=-1, rgt=-1; for(x=x0;x<=x1;x++) if(on[y*W+x]){ if(l<0) l=x; rgt=x; }
+        if(l<0) continue; rr++; if(rgt-l+1>=w*0.8) full++;
+        var mid=(l+rgt)/2; if(y<t+bh/3){ upX+=mid; upN++; } else if(y>bb-bh/3){ loX+=mid; loN++; } }
+      var shift=(upN&&loN)?Math.abs(upX/upN-loX/loN)/w:0;
+      if(w<dh*0.16||(full/Math.max(1,rr)<0.3&&shift<0.25)){ out.push({ch:'1',conf:cover>0.8?0.92:0.7}); text+='1'; return; }
+    }
+    // sample the seven segment zones
+    var Z={a:[.3,.7,0,.18],b:[.7,1,.1,.44],c:[.7,1,.56,.9],d:[.3,.7,.82,1],e:[0,.3,.56,.9],f:[0,.3,.1,.44],g:[.3,.7,.41,.59]};
+    var fill={}, mx=0;
+    'abcdefg'.split('').forEach(function(s){
+      var z=Z[s], xa=x0+Math.floor(z[0]*w), xb=x0+Math.ceil(z[1]*w)-1, ya=top+Math.floor(z[2]*dh), yb=top+Math.ceil(z[3]*dh)-1, n=0, c=0;
+      for(var yy=ya;yy<=yb;yy++) for(var xx=xa;xx<=xb;xx++){ n++; if(on[yy*W+xx]) c++; }
+      fill[s]=n?c/n:0; if(fill[s]>mx) mx=fill[s];
+    });
+    var cut=Math.max(0.22,mx*0.45), bits='';
+    'abcdefg'.split('').forEach(function(s){ bits+=fill[s]>cut?'1':'0'; });
+    // soft distance: how far each zone is from fully on / fully off
+    var best=null, second=null;
+    SEG_LIST.forEach(function(p){
+      var dist=0; for(var k=0;k<7;k++){ var f=fill['abcdefg'[k]]/Math.max(mx,0.01); dist+=p[1][k]==='1'?Math.max(0,0.75-f):Math.max(0,f-0.35); }
+      var ham=0; for(k=0;k<7;k++) if(p[1][k]!==bits[k]) ham++;
+      var s={ch:p[0],soft:dist,ham:ham};
+      if(!best||s.soft<best.soft){ if(!best||best.ch!==s.ch) second=best; best=s; }
+      else if((!second||s.soft<second.soft)&&s.ch!==best.ch) second=s;
+    });
+    var margin=second?second.soft-best.soft:1;
+    var conf=Math.max(0,Math.min(1,(best.ham===0?0.95:best.ham===1?0.65:0.25)*(margin>0.5?1:0.6+margin*0.8)));
+    out.push({ch:best.ch,conf:conf,bits:bits}); text+=best.ch;
+  });
+  if(!out.length) return {text:'',conf:0,digits:[],punct:punct,blank:true,why:'no digits'};
+  text=text.replace(/^[.:]+|[.:]+$/g,'');
+  var conf=Math.min.apply(null,out.map(function(o){ return o.conf; }));
+  return {text:text,conf:conf,digits:out,punct:punct,blank:false,rot:rot,shear:shear,bin:opts.wantBin?{on:on,W:W,H:H}:null};
+}
+
+/* ---- the console (full screen on the phone) ---- */
+function camBuildUI(){
+  var root=$('#camUI'); if(root.firstChild) return;
+  root.innerHTML='<div class="cam-top"><button class="btn" data-act="camAuto" id="cAuto"></button><span class="grow" id="cStat"></span>'+
+    '<button class="btn" data-act="camCal" id="cCal">Boxes</button><button class="btn warn" data-act="camExit">Exit</button></div>'+
+    '<div class="cam-main"><div class="cam-stage" id="cStage"><div class="cam-hint" id="cHint" hidden></div></div><div class="cam-ctl" id="cCtl"></div></div>';
+  var stage=$('#cStage');
+  CREG.forEach(function(d){
+    var b=document.createElement('div'); b.className='creg'; b.dataset.reg=d[0];
+    b.innerHTML='<span class="cl"><i class="dot" data-bdot="'+d[0]+'"></i>'+d[5]+' <span class="cv" data-bval="'+d[0]+'">–</span></span><i class="hd"></i>';
+    stage.appendChild(b);
+  });
+  root.addEventListener('click',function(e){ var b=e.target.closest('[data-act]'); if(!b) return; act(b.dataset.act,b); });
+  root.addEventListener('change',function(e){ var t=e.target;
+    if(t.dataset.regon){ camRegions()[t.dataset.regon].on=t.checked; camSave(); camLayout(); camShare(); } });
+  root.addEventListener('keydown',function(e){ var t=e.target; if(e.key==='Enter'&&t.dataset.editin){ e.preventDefault(); ACT.camSet(t.dataset.editin); } });
+  // drag a box to move it, drag its round corner to resize it (only while "Boxes" is on)
+  var drag=null;
+  stage.addEventListener('pointerdown',function(e){
+    if(!cam.cal) return; var box=e.target.closest('.creg'); if(!box) return;
+    e.preventDefault(); box.setPointerCapture(e.pointerId);
+    var R=camRegions()[box.dataset.reg];
+    drag={k:box.dataset.reg,box:box,resize:e.target.classList.contains('hd'),x:e.clientX,y:e.clientY,r:{x:R.x,y:R.y,w:R.w,h:R.h},rect:camDisp()};
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(!drag) return; var R=camRegions()[drag.k], dx=(e.clientX-drag.x)/drag.rect.w, dy=(e.clientY-drag.y)/drag.rect.h;
+    if(drag.resize){ R.w=Math.max(0.015,Math.min(1-R.x,drag.r.w+dx)); R.h=Math.max(0.02,Math.min(1-R.y,drag.r.h+dy)); }
+    else{ R.x=Math.max(0,Math.min(1-R.w,drag.r.x+dx)); R.y=Math.max(0,Math.min(1-R.h,drag.r.y+dy)); }
+    camPlace(drag.box,R,drag.rect);
+  });
+  var end=function(){ if(drag){ drag=null; camSave(); } };
+  stage.addEventListener('pointerup',end); stage.addEventListener('pointercancel',end);
+}
+function camBuildCtl(){
+  var c=$('#cCtl'); if(!c) return;
+  $('#camUI').classList.toggle('cam-cal',cam.cal);
+  var T=S.settings.teams, html='';
+  if(cam.cal){
+    html='<div class="ccard"><b>Put each box over its number</b><p class="cam-small">Drag a box to move it; drag its round corner to resize. '+
+      'Keep each box tight around the digits, inside the black panel, with no labels in it. Tick only what your board shows.</p><div class="cam-list">'+
+      CREG.map(function(d){ var R=camRegions()[d[0]]; return '<label><input type="checkbox" data-regon="'+d[0]+'"'+(R.on?' checked':'')+'>'+
+        '<i class="dot" data-ldot="'+d[0]+'"></i>'+d[1]+' <span class="cv" data-lval="'+d[0]+'" style="margin-left:auto"></span></label>'; }).join('')+
+      '</div><div class="cam-row"><button class="btn primary" data-act="camCalDone">Save boxes</button></div>'+
+      '<p class="cam-small">Saved for: '+esc(CS.src==='test'?'Test board':CS.venue)+'. Each venue keeps its own boxes, so you set this up once per gym.</p></div>';
+  } else {
+    var team=function(t){ return '<div class="ccard"><div class="cam-team"><span class="chip" data-chip="'+t+'"></span><span class="nm" data-nm="'+t+'"></span><span class="sc" data-sc="'+t+'"></span></div>'+
+      '<div class="cam-btns"><button class="btn" data-act="camAdd:'+t+':1">+1</button><button class="btn" data-act="camAdd:'+t+':2">+2</button><button class="btn" data-act="camAdd:'+t+':3">+3</button><button class="btn" data-act="camEdit:'+t+'">Edit</button></div>'+
+      (cam.edit===t?'<div class="cam-edit"><input type="number" inputmode="numeric" min="0" max="999" data-editin="'+t+'"><button class="btn primary" data-act="camSet:'+t+'">Set</button></div>':'')+'</div>'; };
+    html='<div id="cPend"></div>'+team('away')+team('home')+
+      '<div class="ccard"><div class="cam-row"><button class="btn" data-act="camUndo">↶ Undo</button><div class="cam-clock" id="cClock"></div><button class="btn" data-act="camClock" id="cClkBtn"></button></div>'+
+      '<div class="cam-row"><button class="btn" data-act="camClockReset">Reset clock</button><button class="btn" data-act="camPer:-1">− Per</button><div class="cam-clock" id="cPer"></div><button class="btn" data-act="camPer:1">Per +</button></div></div>'+
+      '<div class="ccard"><div class="cam-row"><button class="btn" data-act="camBanner:half" data-cbn="half">HALFTIME banner</button><button class="btn" data-act="camBanner:final" data-cbn="final">FINAL banner</button></div></div>'+
+      '<div class="ccard cam-ai" id="cAI"></div>';
+  }
+  c.innerHTML=html; renderPend(); camLayout();
+}
+function renderPend(){
+  var n=$('#cPend'); if(!n) return;
+  n.innerHTML=cam.pend.map(function(q,i){ var T=S.settings.teams[q.team];
+    return '<div class="cam-pend">The board seems to show <b>'+esc((T.abbr||T.name)+' '+q.v)+'</b>, but the overlay has '+q.from+'. That is a big jump: is it right?'+
+      '<div class="cam-row"><button class="btn primary" data-act="camPend:'+i+':1">Use '+q.v+'</button><button class="btn" data-act="camPend:'+i+':0">Ignore</button></div></div>'; }).join('');
+}
+function camDisp(){                        // where the picture actually sits inside the stage (object-fit: contain)
+  var st=$('#cStage'), W=st.clientWidth, H=st.clientHeight, sz=camSize(), sw=sz[0]||16, sh=sz[1]||9, k=Math.min(W/sw,H/sh);
+  return {x:(W-sw*k)/2, y:(H-sh*k)/2, w:sw*k, h:sh*k};
+}
+function camPlace(box,R,rc){ box.style.left=(rc.x+R.x*rc.w)+'px'; box.style.top=(rc.y+R.y*rc.h)+'px'; box.style.width=(R.w*rc.w)+'px'; box.style.height=(R.h*rc.h)+'px'; }
+function camLayout(){
+  if(!cam.ui) return; var rc=camDisp(), R=camRegions();
+  $$('#cStage .creg').forEach(function(b){ var r=R[b.dataset.reg]; b.classList.toggle('off',!r.on); camPlace(b,r,rc); });
+}
+function camFmt(d){ var V=cam.val[d[0]], p=V.last; if(!p||p.v==null) return '–';
+  if(d[2]==='shot') return p.v>=10000||p.v%1000===0?String(Math.round(p.v/1000)):(p.v/1000).toFixed(1);
+  if(d[2]==='clock') return fmtClock(p.v);
+  return String(p.v)+(p.tess?'ᵗ':''); }
+function syncCam(){
+  if(!cam.ui) return;
+  var g=S.game, T=S.settings.teams, R=camRegions();
+  var au=$('#cAuto'); au.textContent=CS.auto?'Auto-read ON':'Auto-read OFF'; au.className='btn '+(CS.auto?'on':'amber');
+  $('#cCal').classList.toggle('primary',cam.cal);
+  var net=relay.cfg?(relay.ok&&!relay.fails?'Room '+relay.cfg.room+' ✓':'Room: reconnecting…'):'Not connected to a room (this device only)';
+  $('#cStat').textContent=(CS.src==='test'?'TEST BOARD · ':CS.src==='photo'?'PHOTO · ':'')+net;
+  var hint=$('#cHint'), portrait=window.innerHeight>window.innerWidth&&mode==='control';
+  hint.hidden=!(cam.cal||portrait); hint.textContent=cam.cal?'Drag the boxes over the numbers':'Turn the phone sideways for a bigger picture';
+  CREG.forEach(function(d){ var k=d[0], V=cam.val[k], st=R[k].on?(V.status||''):'';
+    var dot=$('[data-bdot="'+k+'"]'); if(dot) dot.className='dot '+st;
+    var bv=$('[data-bval="'+k+'"]'); if(bv) bv.textContent=camFmt(d);
+    var ld=$('[data-ldot="'+k+'"]'); if(ld) ld.className='dot '+st;
+    var lv=$('[data-lval="'+k+'"]'); if(lv) lv.textContent=R[k].on?camFmt(d):''; });
+  TEAMS.forEach(function(t){ var c=$('[data-chip="'+t+'"]'); if(!c) return; c.style.background=T[t].color;
+    $('[data-nm="'+t+'"]').textContent=(T[t].abbr||T[t].name)+(t==='home'?'  · home':'  · away'); $('[data-sc="'+t+'"]').textContent=g.score[t]; });
+  var ck=$('#cClock'); if(ck){ ck.textContent=fmtClock(rem(g.clock)); $('#cPer').textContent=g.final?'FIN':periodLabel(g.period);
+    var cb=$('#cClkBtn'); cb.textContent=g.clock.running?'■ Stop':'▶ Start'; cb.className='btn '+(g.clock.running?'warn':'on');
+    $$('[data-cbn]').forEach(function(b){ b.classList.toggle('amber',g.banner===b.dataset.cbn); }); }
+  var ai=$('#cAI'); if(ai){ ai.textContent=CS.ai&&CS.aiKey?('AI check: '+(cam.ai.msg||'waiting…')):'Tip: tap Boxes to line the boxes up. Green dot = reading well, amber = unsure, red = cannot read.'; ai.hidden=false; }
+}
+
+/* ---- Camera tab in the control panel ---- */
+function camPane(){
+  return '<div class="pane" data-pane="cam">'+
+    '<div class="card"><button class="btn go" style="width:100%" data-act="camStart">▶ Start camera reader</button>'+
+      '<div class="grid g3"><button class="btn" data-act="camSrc:camera" data-camsrc="camera">Phone camera</button><button class="btn" data-act="camSrc:test" data-camsrc="test">Test board</button>'+
+      '<label class="btn" data-camsrc="photo" style="display:flex;align-items:center;justify-content:center">Photo<input type="file" accept="image/*" id="camPhoto" hidden></label></div>'+
+      '<p class="note">Point the phone at the gym scoreboard (a tripod or clamp helps), press Start, then tap <b>Boxes</b> and drag a box over each number. '+
+      '<b>Test board</b> runs a pretend scoreboard with no camera, to try everything out. <b>Photo</b> lets you line the boxes up on a picture of the board.</p></div>'+
+    '<div class="card"><h3>Venue</h3><div class="grid g2" style="margin-top:0"><select id="camVenue"></select>'+B('camVenueDel','Delete venue','warn')+'</div>'+
+      '<div class="inline"><input id="camVenueName" placeholder="New venue, e.g. UNIS gym" data-enter="camVenueNew">'+B('camVenueNew','Save as new')+'</div>'+
+      '<div class="grid">'+B('camResetBoxes','Put this venue\'s boxes back to the start')+'</div></div>'+
+    '<div class="card"><h3>Safety checks</h3><div class="grid g3" style="margin-top:0">'+
+      F('Biggest jump allowed','<input type="number" min="1" max="10" data-cam="maxJump">')+F('Same reading this many times','<input type="number" min="2" max="6" data-cam="frames">')+
+      F('Read every','<select data-cam="every"><option value="250">0.25 s</option><option value="500">0.5 s</option><option value="1000">1 s</option></select>')+'</div>'+
+      '<p class="note">A score only changes after it reads the same several times in a row. A jump bigger than the limit, or a score going down, waits for you to tap "Use" or "Ignore".</p></div>'+
+    '<div class="card"><h3>Back-up readers (optional)</h3>'+
+      '<label class="chk"><input type="checkbox" data-cam="tess">Tesseract back-up when the LED reader is unsure (downloads about 3 MB the first time)</label>'+
+      '<label class="chk"><input type="checkbox" data-cam="ai">AI cross-check with Claude every few seconds (needs your own API key)</label>'+
+      '<div class="grid g2">'+F('Anthropic API key (stays on this phone)','<input type="password" data-cam="aiKey" autocomplete="off" placeholder="sk-ant-…">')+
+      F('Check every (seconds)','<input type="number" min="5" max="60" data-cam="aiEvery">')+'</div>'+
+      '<p class="note">The AI only double-checks: it never changes the score by itself. If it disagrees, the box turns amber and the console says what it read.</p></div>'+
+    '<div class="card"><h3>Good to know</h3><p class="note" style="margin-top:0">While the reader is on with Auto-read, made shots tapped in the Stats tab are logged but no longer add points, so nothing counts twice. '+
+      'The overlay runs the clock itself and the camera only corrects it when the board starts, stops or drifts. '+
+      'Boxes, venues and the API key are saved on this device only.</p></div></div>';
+}
+function syncCamPane(){
+  var sel=$('#camVenue'); if(!sel) return;
+  var names=Object.keys(CS.venues).filter(function(v){ return v!=='Test board'; });
+  if(sel.dataset.v!==names.join('|')){ sel.innerHTML=names.map(function(n){ return '<option>'+esc(n)+'</option>'; }).join(''); sel.dataset.v=names.join('|'); }
+  if(document.activeElement!==sel) sel.value=CS.venue;
+  $$('[data-camsrc]').forEach(function(b){ b.classList.toggle('on',CS.src===b.dataset.camsrc); });
+  $$('[data-cam]',el.panel).forEach(function(n){ if(n===document.activeElement) return; var v=CS[n.dataset.cam];
+    if(n.type==='checkbox') n.checked=!!v; else if(String(n.value)!==String(v)) n.value=v; });
+}
+function camPaneInput(t){
+  var k=t.dataset.cam, v=t.type==='checkbox'?t.checked:t.value;
+  if(k==='maxJump') v=Math.max(1,Math.min(10,parseInt(v,10)||3));
+  if(k==='frames') v=Math.max(2,Math.min(6,parseInt(v,10)||3));
+  if(k==='every'){ v=parseInt(v,10)||500; if(cam.running){ clearInterval(cam.timer); cam.timer=setInterval(camTick,v); } }
+  if(k==='aiEvery') v=Math.max(5,Math.min(60,parseInt(v,10)||8));
+  if(k==='aiKey') v=String(v).trim();
+  CS[k]=v; camSave();
+}
+
+/* ---- Tesseract back-up (loaded only if switched on) ---- */
+function tessQueue(k,kind,res){
+  var T=cam.tess; if(T.busy||!res||!res.bin) return;
+  if(!T.worker){ if(T.loading) return; T.loading=true;
+    var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload=function(){ window.Tesseract.createWorker('eng').then(function(w){ return w.setParameters({tessedit_char_whitelist:'0123456789:.',tessedit_pageseg_mode:'7'}).then(function(){ T.worker=w; }); })
+      .catch(function(){ CS.tess=false; toast('Tesseract could not load'); }); };
+    s.onerror=function(){ T.loading=false; toast('Tesseract could not load (no internet?)'); };
+    document.head.appendChild(s); return; }
+  var b=res.bin, c=document.createElement('canvas'), x=c.getContext('2d'), pad=12, sc=2;
+  c.width=b.W*sc+pad*2; c.height=b.H*sc+pad*2; x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.fillStyle='#000';
+  for(var y=0;y<b.H;y++) for(var xx=0;xx<b.W;xx++) if(b.on[y*b.W+xx]) x.fillRect(pad+xx*sc,pad+y*sc,sc,sc);
+  T.busy=true;
+  T.worker.recognize(c).then(function(r){
+    var txt=String(r.data.text||'').replace(/[^0-9:.]/g,''), D=txt.replace(/[^0-9]/g,'');
+    var p=camParse(kind,{blank:!D,digits:D.split('').map(function(ch){ return {ch:ch,conf:0.6}; }),punct:[],text:txt,conf:0.6});
+    T.res[k]={v:p.v,at:now()};
+  }).catch(function(){}).then(function(){ T.busy=false; });
+}
+
+/* ---- AI cross-check (Claude reads the same boxes; it never changes anything by itself) ---- */
+function aiCheck(){
+  var sz=camSize(), R=camRegions(), keys=['home','away','clock','period'].filter(function(k){ return R[k].on; });
+  if(!sz[0]||!keys.length) return;
+  var content=[];
+  keys.forEach(function(k){
+    var r=R[k], c=document.createElement('canvas'), w=r.w*sz[0], h=r.h*sz[1], s=Math.min(1,240/h);
+    c.width=Math.max(8,Math.round(w*s)); c.height=Math.max(8,Math.round(h*s));
+    c.getContext('2d').drawImage(cam.srcEl,r.x*sz[0],r.y*sz[1],w,h,0,0,c.width,c.height);
+    content.push({type:'text',text:'Box "'+k+'":'});
+    content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:c.toDataURL('image/jpeg',0.85).split(',')[1]}});
+  });
+  content.push({type:'text',text:'These are crops of a basketball scoreboard. Read each box exactly as the digits appear. Reply with JSON only, for example {"home":"24","away":"21","clock":"8:17","period":"2"}. Use "" for a box you cannot read.'});
+  cam.ai.busy=true; cam.ai.at=now();
+  fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':CS.aiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:150,messages:[{role:'user',content:content}]})})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(j){
+      var txt=(j.content||[]).map(function(b){ return b.text||''; }).join(''), m=txt.match(/\{[\s\S]*\}/), o=m?JSON.parse(m[0]):{}, bad=[];
+      ['home','away','period'].forEach(function(k){ if(o[k]==null||o[k]===''||!R[k].on) return; var n=parseInt(o[k],10), V=cam.val[k];
+        var off=V.acc!=null&&!isNaN(n)&&n!==V.acc; cam.ai.warn[k]=off&&cam.ai.warn[k+'_prev']; cam.ai.warn[k+'_prev']=off; if(off) bad.push(k+' '+n); });
+      cam.ai.msg=bad.length?('reads '+bad.join(', ')+' (check the board)'):'agrees ✓';
+    })
+    .catch(function(e){ cam.ai.msg='could not check ('+(e.message||'error')+')'; })
+    .then(function(){ cam.ai.busy=false; syncCam(); });
+}
+
+/* ---- test board: a pretend scoreboard drawn on a canvas, read by the real reader ---- */
+var sim=null;
+function simReset(){ var t=now(); sim={home:0,away:0,period:1,ms:8*60000,run:true,last:t,next:t+5000,hf:0,af:0,ht:5,at:5,shot:35000,pauseTo:0,toAt:t+30000,glitch:t+9000,g:null}; }
+function simStep(){
+  var t=now(), dt=t-sim.last; sim.last=t;
+  if(sim.pauseTo&&t>=sim.pauseTo){ sim.pauseTo=0; if(sim.ms<=0){ sim.period=sim.period>=4?1:sim.period+1; sim.ms=8*60000; sim.hf=0; sim.af=0; } sim.run=true; sim.shot=35000; }
+  if(sim.run){ sim.ms=Math.max(0,sim.ms-dt); sim.shot-=dt; if(sim.shot<=0) sim.shot=35000;
+    if(sim.ms<=0){ sim.run=false; sim.pauseTo=t+6000; } }
+  if(sim.run&&t>=sim.next){ var tm=Math.random()<0.5?'home':'away', r=Math.random(), p=r<0.6?2:r<0.85?3:1; sim[tm]+=p; sim.shot=35000; sim.next=t+6000+Math.random()*7000;
+    if(Math.random()<0.3){ if(tm==='home') sim.af++; else sim.hf++; } }
+  if(sim.run&&t>=sim.toAt){ sim.run=false; sim.pauseTo=t+5000; sim.toAt=t+40000; if(Math.random()<0.5) sim.ht=Math.max(0,sim.ht-1); else sim.at=Math.max(0,sim.at-1); }
+  sim.g=null; if(t>=sim.glitch){ sim.g=Math.random()<0.5?'home':'away'; sim.glitch=t+8000+Math.random()*6000; }   // one bad frame now and then
+}
+var SEGP={'0':'1111110','1':'0110000','2':'1101101','3':'1111001','4':'0110011','5':'1011011','6':'1011111','7':'1110000','8':'1111111','9':'1111011'};
+function simDigit(x,ch,cx,y,w,h,col){            // one LED seven-segment digit made of dots
+  var bits=SEGP[ch]||'0000000', t=h*0.11, L=[[0,0,1,0],[1,0,1,.5],[1,.5,1,1],[0,1,1,1],[0,.5,0,1],[0,0,0,.5],[0,.5,1,.5]];
+  for(var s=0;s<7;s++){ var a=L[s], x0=cx+a[0]*w, y0=y+a[1]*h, x1=cx+a[2]*w, y1=y+a[3]*h, len=Math.hypot(x1-x0,y1-y0), n=Math.max(3,Math.round(len/(h*0.075)));
+    x.fillStyle=bits[s]==='1'?col:'rgba(255,255,255,0.05)';
+    for(var i=1;i<n;i++){ var f=i/n; x.beginPath(); x.arc(x0+(x1-x0)*f,y0+(y1-y0)*f,t*0.42,0,Math.PI*2); x.fill(); } }
+}
+function simNumber(x,str,box,col,W,H){           // right-aligned digits in a box (a fraction of the frame); "." and ":" drawn small
+  var bx=box.x*W, by=box.y*H, bw=box.w*W, bh=box.h*H, dh=bh*0.78, dw=dh*0.5, gap=dh*0.2, y=by+(bh-dh)/2;
+  var cells=str.split(''), wTot=0; cells.forEach(function(c){ wTot+=(c==='.'||c===':')?dh*0.22:dw+gap; });
+  var cx=bx+bw-(bw-wTot)/2-gap*0.2;
+  for(var i=cells.length-1;i>=0;i--){ var c=cells[i];
+    if(c==='.'||c===':'){ cx-=dh*0.22; x.fillStyle=col; var r=dh*0.055;
+      if(c==='.'){ x.beginPath(); x.arc(cx+dh*0.11,y+dh*0.96,r,0,7); x.fill(); } else { x.beginPath(); x.arc(cx+dh*0.11,y+dh*0.3,r,0,7); x.fill(); x.beginPath(); x.arc(cx+dh*0.11,y+dh*0.7,r,0,7); x.fill(); } }
+    else { cx-=dw+gap; simDigit(x,c,cx+gap*0.5,y,dw,dh,col); } }
+}
+function simDraw(){
+  if(!sim) simReset(); simStep();
+  var c=cam.srcEl, x=c.getContext('2d'), W=c.width, H=c.height;
+  var bg=x.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#cfd4da'); bg.addColorStop(1,'#a9b0b9'); x.fillStyle=bg; x.fillRect(0,0,W,H);
+  x.save(); x.translate(W/2,H/2); x.rotate(-0.015); x.translate(-W/2,-H/2);
+  x.fillStyle='#16213a'; x.fillRect(W*0.12,H*0.1,W*0.76,H*0.8); x.strokeStyle='#0b1222'; x.lineWidth=8; x.strokeRect(W*0.12,H*0.1,W*0.76,H*0.8);
+  x.fillStyle='#fff'; x.font='bold '+Math.round(H*0.04)+'px system-ui,sans-serif'; x.textAlign='center';
+  x.fillText('HOME',W*0.245,H*0.27); x.fillText('GUEST',W*0.755,H*0.27); x.fillText('PERIOD',W*0.5,H*0.445); x.fillText('SHOT',W*0.5,H*0.645);
+  x.font='bold '+Math.round(H*0.03)+'px system-ui,sans-serif'; x.fillText('FOULS',W*0.21,H*0.62); x.fillText('TOL',W*0.285,H*0.62); x.fillText('TOL',W*0.715,H*0.62); x.fillText('FOULS',W*0.79,H*0.62);
+  var B=CREG_DEFAULT, amber='#ffa526', red='#ff3b2f';
+  var hs=String(sim.home), as=String(sim.away);
+  if(sim.g==='home') hs=String((sim.home+37)%100); if(sim.g==='away') as=String((sim.away+51)%100);
+  var clockStr=sim.ms>=60000?(Math.floor(Math.ceil(sim.ms/1000)/60)+':'+('0'+(Math.ceil(sim.ms/1000)%60)).slice(-2)):((Math.floor(sim.ms/1000))+'.'+(Math.floor(sim.ms/100)%10));
+  simNumber(x,hs,B.home,amber,W,H); simNumber(x,as,B.away,amber,W,H); simNumber(x,clockStr,B.clock,red,W,H);
+  simNumber(x,String(sim.period),B.period,amber,W,H); simNumber(x,String(Math.ceil(sim.shot/1000)),B.shot,red,W,H);
+  simNumber(x,String(sim.hf),B.hfls,amber,W,H); simNumber(x,String(sim.af),B.afls,amber,W,H); simNumber(x,String(sim.ht),B.htol,red,W,H); simNumber(x,String(sim.at),B.atol,red,W,H);
+  x.restore();
+  for(var i=0;i<350;i++){ x.fillStyle='rgba(255,255,255,'+(Math.random()*0.12)+')'; x.fillRect(Math.random()*W,Math.random()*H,2,2); }   // camera noise
+}
+
+/* ============================================================
    10. START
    ============================================================ */
 buildPanel();
 render(null);
+if(qs.has('debug')) window.__usn={get S(){ return S; },get sim(){ return sim; },cam:cam,clk:clk,CS:CS,relay:relay};   // for testing
 relayInit();
 fit();
 if(window.ResizeObserver) new ResizeObserver(fit).observe(el.viewport);
